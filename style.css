@@ -29,7 +29,7 @@ img { display: block; max-width: 100%; }
 /* ---------- barra ---------- */
 .barra {
   position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: var(--barra);
-  display: flex; justify-content: flex-end; align-items: center; gap: 16px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
   padding: 0 var(--margen);
   background: rgba(255,255,255,.8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
@@ -521,4 +521,61 @@ body.modo-real .algo-cuarto .cuerpo img { filter: saturate(.9) brightness(1.02) 
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; }
+}
+
+/* =============================================================
+   QUE SE ENTIENDA SOLA (09/12)
+   ============================================================= */
+.pasos { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pasos a { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border: 2px solid transparent; border-radius: 999px; color: var(--secundario); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.pasos b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; font-size: 13px; }
+.pasos i { font-style: normal; font-size: 12px; opacity: .8; }
+.pasos li.actual a { border-color: var(--texto); color: var(--texto); background: var(--fondo); }
+.pasos li.actual b { background: var(--acento); border-color: var(--texto); }
+.pasos li.hecho a { color: var(--texto); }
+.pasos li.hecho b { background: var(--texto); border-color: var(--texto); color: transparent; position: relative; }
+.pasos li.hecho b::after { content: "✓"; position: absolute; color: var(--acento); font-size: 14px; }
+
+.entrada-explica { margin: 0 0 4px; font-size: 17px; line-height: 1.4; }
+.entrada-explica b { display: block; margin-bottom: 4px; font-size: 20px; }
+
+.ayuda-casa { margin: 0; font-size: 15px; color: var(--secundario); }
+.ayuda-casa b { color: var(--texto); }
+
+/* los juegos se ven siempre: marca ✦ con su nombre y un latido */
+.objeto.es-juego span { opacity: 1; transform: none; box-shadow: 3px 3px 0 var(--texto); }
+.objeto.es-juego::before {
+  content: ""; position: absolute; left: 50%; top: 45%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  border-radius: 50%; border: 3px solid var(--acento); animation: llamar 1.6s infinite; pointer-events: none;
+}
+@keyframes llamar { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+.objeto.es-juego:hover span { background: var(--texto); color: var(--acento); }
+body.cuaderno-listo .objeto.cuaderno-obj span { display: inline-block; opacity: 1; transform: none; background: var(--acento); box-shadow: 3px 3px 0 var(--texto); }
+body.cuaderno-listo .objeto.cuaderno-obj::before { content: ""; position: absolute; left: 50%; top: 45%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 3px solid var(--acento); animation: llamar 1.6s infinite; }
+
+/* pantalla de antes de cada juego */
+.juego-inicio { position: absolute; inset: 52px 0 0 0; z-index: 12; display: grid; place-items: center; padding: 20px; background: rgba(255,255,255,.96); }
+.juego-inicio-caja { max-width: 560px; text-align: center; }
+.juego-inicio h2 { margin: 6px 0 12px; font-size: clamp(34px, 5vw, 64px); font-weight: 900; font-stretch: 115%; line-height: 1; }
+.inicio-como { margin: 0 0 10px; font-size: 19px; font-weight: 700; }
+.inicio-que { margin: 0 0 22px; font-size: 16px; color: var(--secundario); }
+.boton-grande { padding: 16px 40px; font-size: 20px; }
+.boton-lima { background: var(--acento); color: var(--texto); }
+.juego.modo-algoritmo .juego-inicio .etiqueta { color: #C23B2E; }
+
+@media (max-width: 820px) {
+  .pasos { gap: 2px; }
+  .pasos a { padding: 4px; font-size: 0; gap: 0; }
+  .pasos li.actual a { font-size: 12px; gap: 6px; padding-right: 10px; }
+  .pasos i { font-size: 10px; }
+  .entrada-explica { font-size: 14px; }
+  body[data-escena="entrada"] #entrada { align-items: start; }
+  .fachada { margin-top: 2vh; }
+  .marco { height: 30vh; }
+  .algo-entra { width: 24vw; top: calc(2vh + 30vh - 23vw + 6px); }
+  .globo-entrada { top: 2vh; }
+  .opciones { align-self: end; }
+  .entrada-explica b { font-size: 16px; }
+  .ayuda-casa { font-size: 12px; width: 100%; }
+  .juego-inicio { inset: 74px 0 0 0; }
 }

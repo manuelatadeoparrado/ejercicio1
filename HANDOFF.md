@@ -22,6 +22,15 @@ No confundir con el curso de Figma de Tona y Carla. Carla dio feedback sobre est
 
 **2.ª vuelta (07/12):** coche en primera persona (pseudo 3D en canvas); vestirse con aspecto de tienda de moda en modo algoritmo y de armario en modo real; sin logo en la barra. Versión de caché `?v=8`. Manuela lo va a probar en el ordenador y dará más apuntes.
 
+**3.ª vuelta (09/12), tras probarla Manuela:** no le gusta: no se entiende, los juegos están mal hechos, la ropa no le gusta, todo tiene la misma estética, Algo no se mueve como un avatar y el chat habla en tercera persona.
+- Hecho: fuera el póster y la caja de pienso dibujados encima («no añadas nada»). Cada juego se abre desde un solo objeto del cuarto real (coche: Lego rosa; perro: Julio; ropa: la ropa; maqueta: los planos). Dentro de cada juego hay un interruptor algoritmo/real. El chat habla de tú («te gustan los coches»), sin «/a». Caché `?v=9`.
+- Esperando imágenes de Gemini (prompts dados en el chat del 09/12): Algo con cada prenda puesta, fotogramas de Algo andando/hablando, y fotos para anuncios y posts. Ella NO quiere usar capturas de su Instagram.
+- Luego: rehacer el modo algoritmo con la interfaz real de Instagram (cabecera, «Patrocinado», botón azul, iconos) y fotos; vestir arrastrando la ropa a Algo en el centro; estéticas distintas para cada modo.
+
+**09/12, poses nuevas de Algo:** de las hojas de Gemini que pasó Manuela se han recortado 10 poses nuevas (`img/pose-14…23`): corre, de lado, baila, brinco, sentado saludando, dormido, señala, se tapa los ojos, de espaldas saludando y de lado (izquierda). Algo anda alternando corre/lado, señala el objeto antes de cada juego, baila en modo real, se sienta a los 8 s sin tocar nada y se duerme a los 17 s (se despierta al tocar el cuarto). Caché `?v=10`. Siguen faltando: Algo con cada prenda puesta y fotos para los anuncios.
+
+**09/12, que se entienda sola:** pasos fijos arriba (1 Juega en su casa 0/4 · 2 Habla con Algo · 3 Encuentra su cuaderno) con el actual marcado y ✓ en los hechos; texto de qué es Algo en la portada; la casa empieza en modo real; los 4 juegos siempre marcados con ✦ y un latido; interruptor «como lo ve instagram / de verdad»; pantalla de antes de cada juego (cómo se juega, cuánto dura, qué versión es) con botón «empezar»; al acabar, botón «hablar con algo →»; el cuaderno se marca con ✦ cuando ya has hablado. Caché `?v=11`.
+
 **Pendiente:**
 - Algo más real: Manuela va a pasar imágenes nuevas. Cambiarlas en `img/pose-N.png`, en el mismo lienzo de 560×540 y sin fondo.
 - La foto del modo algoritmo no tiene pósters de coches ni perro. Por eso se dibujan encima con HTML (`.extra-poster` y `.extra-pienso`). Lo ideal es pedir a Gemini que los añada a la imagen.

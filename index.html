@@ -8,14 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body data-escena="entrada">
 
   <header class="barra">
+    <ol class="pasos" id="pasos">
+      <li data-paso="1"><a href="#habitacion" data-ir="habitacion"><b>1</b>Juega en su casa <i id="contador">0/4</i></a></li>
+      <li data-paso="2"><a href="#hablar" data-ir="hablar"><b>2</b>Habla con Algo</a></li>
+      <li data-paso="3"><a href="#habitacion" data-ir="habitacion"><b>3</b>Encuentra su cuaderno</a></li>
+    </ol>
     <nav>
-      <a href="#habitacion" data-ir="habitacion">La casa de Algo</a>
-      <a href="#hablar" data-ir="hablar">Habla con Algo</a>
       <a href="memoria.html">La investigación</a>
       <a href="https://github.com/manuelatadeoparrado/ejercicio1" target="_blank" rel="noopener">El proceso ↗</a>
     </nav>
@@ -32,11 +35,12 @@
       </div>
       <div class="felpudo">hola</div>
     </div>
-    <div class="algo-entra" id="algo-entra"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-4.png" alt="Algo, un peluche marrón con gorrito verde lima"><span class="parpado izq"></span><span class="parpado der"></span><span class="brillo"></span></span></div>
+    <div class="algo-entra" id="algo-entra"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-14.png" alt="Algo, un peluche marrón con gorrito verde lima"><span class="parpado izq"></span><span class="parpado der"></span><span class="brillo"></span></span></div>
     <p class="globo globo-entrada" id="globo-entrada" hidden></p>
 
     <div class="opciones" id="opciones" hidden>
-      <a class="opcion" href="#habitacion" data-ir="habitacion"><span>01</span>pasa, te enseño mi cuarto<small>hay cosas q se pueden jugar</small></a>
+      <p class="entrada-explica"><b>Algo es un algoritmo de Instagram con forma de peluche.</b> Juega con las cosas de su casa y él irá aprendiendo de ti, como hace Instagram. Al final te dirá quién cree que eres.</p>
+      <a class="opcion" href="#habitacion" data-ir="habitacion"><span>01</span>pasa, te enseño mi cuarto<small>empieza aquí</small></a>
       <a class="opcion opcion-borde" href="#hablar" data-ir="hablar"><span>02</span>o hablamos ya<small>aviso: me fijo en todo</small></a>
     </div>
     <button class="saltar" id="saltar" type="button">saltar</button>
@@ -47,21 +51,18 @@
        ========================================================= -->
   <section class="escena habitacion" id="habitacion">
     <div class="habitacion-cabecera">
-      <p class="etiqueta">La casa de Algo <b class="contador" id="contador">0/4 juegos</b></p>
+      <p class="ayuda-casa"><b>Toca las cosas marcadas con ✦ para jugar.</b> El botón cambia entre su cuarto de verdad y cómo lo ve Instagram.</p>
       <a class="ir-hablar" id="ir-hablar" href="#hablar" data-ir="hablar" hidden>ya sé cosas de ti → habla con algo</a>
       <button class="interruptor" id="interruptor" type="button" aria-pressed="false">
-        <span class="interruptor-algoritmo">modo algoritmo</span>
+        <span class="interruptor-algoritmo">como lo ve instagram</span>
         <span class="interruptor-bola"></span>
-        <span class="interruptor-real">modo real</span>
+        <span class="interruptor-real">de verdad</span>
       </button>
     </div>
 
     <div class="cuarto" id="cuarto">
       <img class="cuarto-img img-algoritmo" src="img/habitacion-algoritmo.png" alt="La habitación que se imagina el algoritmo">
       <img class="cuarto-img img-real" src="img/habitacion-real.png" alt="La habitación de verdad">
-      <!-- cosas que no salen en la foto del modo algoritmo -->
-      <div class="extra extra-poster" aria-hidden="true"><svg viewBox="0 0 60 80"><rect width="60" height="80" fill="#F6EEE4"/><rect x="4" y="4" width="52" height="50" fill="#3B2418"/><path d="M10 40 L18 31 L40 31 L50 40 L50 46 L10 46 Z" fill="#C6E35A"/><circle cx="19" cy="46" r="4" fill="#F6EEE4"/><circle cx="41" cy="46" r="4" fill="#F6EEE4"/><text x="30" y="66" font-size="8" text-anchor="middle" fill="#3B2418" font-family="Anybody" font-weight="900">♥ 48k</text><text x="30" y="75" font-size="5" text-anchor="middle" fill="#B0704A" font-family="Anybody">@coches.de.lujo</text></svg></div>
-      <div class="extra extra-pienso" aria-hidden="true"><span>Publicidad</span><b>PIENSO<br>PREMIUM</b><i>-20%</i></div>
       <div class="objetos" id="objetos"></div>
       <div class="algo-cuarto" id="algo-cuarto"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-1.png" alt="Algo"><span class="parpado izq"></span><span class="parpado der"></span><span class="brillo"></span></span></div>
       <p class="globo globo-cuarto" id="globo-cuarto" hidden></p>
@@ -70,13 +71,23 @@
     <!-- El juego se abre encima de la habitación -->
     <div class="juego" id="juego" hidden>
       <div class="juego-cabecera">
-        <p class="etiqueta"><span id="juego-titulo"></span> · <span id="juego-modo"></span></p>
+        <p class="etiqueta" id="juego-titulo"></p>
+        <button class="interruptor" id="juego-modo" type="button" aria-pressed="false"><span class="interruptor-algoritmo">versión instagram</span><span class="interruptor-bola"></span><span class="interruptor-real">versión de verdad</span></button>
         <p class="juego-ayuda" id="juego-ayuda"></p>
         <div class="juego-tiempo"><i id="juego-tiempo"></i></div>
         <button class="cerrar" id="juego-cerrar" type="button" aria-label="Salir del juego">×</button>
       </div>
       <div class="juego-zona" id="juego-zona"></div>
       <div class="juego-capa" id="juego-capa"></div>
+      <div class="juego-inicio" id="juego-inicio" hidden>
+        <div class="juego-inicio-caja">
+          <p class="etiqueta" id="inicio-version"></p>
+          <h2 id="inicio-titulo"></h2>
+          <p class="inicio-como" id="inicio-como"></p>
+          <p class="inicio-que" id="inicio-que"></p>
+          <button class="boton boton-grande" id="inicio-empezar" type="button">empezar</button>
+        </div>
+      </div>
       <div class="juego-final" id="juego-final" hidden>
         <div class="juego-final-algo"><span class="cuerpo"><span class="sombra"></span><img id="final-algo" src="img/pose-10.png" alt=""><span class="brillo"></span></span></div>
         <div>
@@ -85,7 +96,8 @@
           <p class="dato"><b>Dato real</b><span id="final-dato"></span><small id="final-fuente"></small></p>
           <div class="juego-final-botones">
             <button class="boton" id="final-otro" type="button"></button>
-            <button class="boton boton-borde" id="final-volver" type="button">volver a la casa</button>
+            <button class="boton boton-borde" id="final-volver" type="button">jugar a otra cosa</button>
+            <button class="boton boton-lima" id="final-hablar" type="button">hablar con algo →</button>
           </div>
         </div>
       </div>
@@ -140,8 +152,8 @@
         <p class="ficha-ayuda">¿Es verdad? Márcalo tú.</p>
         <ul class="grafica" id="grafica"></ul>
         <div class="ficha-pie">
-          <p>Lo ha apuntado todo en su cuaderno. <b>Lo tiene escondido en su casa.</b></p>
-          <a class="boton" href="#habitacion" data-ir="habitacion">buscar el cuaderno →</a>
+          <p>Lo ha apuntado todo en su cuaderno. <b>Está en su escritorio: ve a leerlo.</b></p>
+          <a class="boton" href="#habitacion" data-ir="habitacion">ir a por el cuaderno →</a>
         </div>
       </div>
     </div>
@@ -164,8 +176,8 @@
     </div>
   </div>
 
-  <script src="respuestas.js?v=8"></script>
-  <script src="juegos.js?v=8"></script>
-  <script src="script.js?v=8"></script>
+  <script src="respuestas.js?v=11"></script>
+  <script src="juegos.js?v=11"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

@@ -1,0 +1,91 @@
+# HANDOFF · Web de Algo (Taller 2 Web, Elisava)
+
+Actualizado: 07/12/2026 (2.ª vuelta)
+
+## 1. OBJETIVO
+Web experimental sobre «Algo», un algoritmo de Instagram hecho peluche. Se hace en HTML, CSS y JS, sin librerías, y se publica con GitHub Pages:
+- Web: https://manuelatadeoparrado.github.io/ejercicio1/
+- Repo: `manuelatadeoparrado/ejercicio1`
+
+**Resultado esperado:** que quien entre se dé cuenta de lo que Instagram saca de lo que hace. Algo le enseña su casa, juega con él (versión algoritmo frente a versión real) y luego le dice quién «es».
+
+No confundir con el curso de Figma de Tona y Carla. Carla dio feedback sobre esta web el 07/12, pero es otra asignatura.
+
+## 2. DÓNDE ME QUEDÉ
+**Estado:** V3 hecha y probada en local el 07/12. Todavía **no está subida a GitHub**: Manuela la sube a mano.
+
+**Última tarea:** rediseño tras la sesión con Carla.
+- Entrada rápida (3 s): Algo llega a su casa y se presenta.
+- La casa de Algo con 4 juegos (coche, perro, vestirse y maqueta), cada uno en modo algoritmo y modo real.
+- Chat sobre el visitante, que se rompe a la 3.ª pregunta.
+- Todo cabe en una pantalla.
+
+**2.ª vuelta (07/12):** coche en primera persona (pseudo 3D en canvas); vestirse con aspecto de tienda de moda en modo algoritmo y de armario en modo real; sin logo en la barra. Versión de caché `?v=8`. Manuela lo va a probar en el ordenador y dará más apuntes.
+
+**Pendiente:**
+- Algo más real: Manuela va a pasar imágenes nuevas. Cambiarlas en `img/pose-N.png`, en el mismo lienzo de 560×540 y sin fondo.
+- La foto del modo algoritmo no tiene pósters de coches ni perro. Por eso se dibujan encima con HTML (`.extra-poster` y `.extra-pienso`). Lo ideal es pedir a Gemini que los añada a la imagen.
+- No se ha encontrado la carpeta «datos descargados» con el material de Carla. Preguntarle dónde está.
+- Sigue pendiente meter las respuestas de «mi gente» (ya no se usan en la V3).
+
+## 3. ARCHIVOS EN USO
+| Archivo | Función | Estado |
+|---|---|---|
+| `index.html` | Las 3 escenas (entrada, habitación + juego, hablar) y el cuaderno. Enlaces con `?v=7` | V3, cambiado |
+| `style.css` | Estilos. Todo a `100dvh` sin scroll. Al final, el bloque para móvil | V3, cambiado |
+| `script.js` | Escenas, poses, intro, habitación, arranque de los juegos, chat y cuaderno. `huella` guarda lo que hace el visitante, solo en memoria | V3, cambiado |
+| `juegos.js` | **Nuevo.** Los 4 juegos y `crearRuido()`, que genera lo de Instagram que tapa | V3, nuevo |
+| `respuestas.js` | Textos: ENTRADA, OBJETOS (x/y en %, `juego`), JUEGOS (textos y dato real con fuente), RUIDO, ROPA, CALLES, RAPIDAS, PREGUNTA_ALGO y ROTO | V3, cambiado |
+| `img/julio.png` | **Nuevo.** Julio recortado de `algo-perro.png` | Nuevo |
+| `img/pose-1…13.png`, `img/habitacion-*.png` | Poses y habitaciones | Sin cambios |
+| `memoria.html/.css/.js` | V1, «La investigación» | **No se toca** |
+| `SOUL.md`, `CONTEXT.md`, `INSTRUCTIONS.md`, `LOG.md` | Método del curso. Actualizados con la V3 | Al día a 07/12 |
+| `versiones/` | Capturas `V3-*.png` y `Algo_V3_recorrido.mp4` | Nuevo |
+
+**Copia de la V2:** `index.html`, `style.css`, `script.js` y `respuestas.js` antiguos están en `v2-backup/` (fuera de la carpeta del proyecto, en las salidas de la sesión).
+
+**Para subir a GitHub:** `index.html`, `style.css`, `script.js`, `juegos.js`, `respuestas.js`, `img/julio.png` y los cuatro `.md`. Opcional: `versiones/`. El vídeo pesa 4,8 MB.
+
+## 4. QUÉ CAMBIÓ
+- **07/12 · Orden nuevo: entrada → casa → hablar.** *Motivo (Carla):* la entrada era lenta y la conversación hablaba de Manuela.
+- **07/12 · Algo con personalidad propia.** No dice el nombre de Manuela. *Motivo:* la interacción tiene que ir sobre quien entra.
+- **07/12 · Cuatro juegos en lugar de objetos que solo hablan.** Se eligieron los 4 propuestos y la maqueta se sumó a las compras. *Motivo:* que el visitante haga algo y que Algo aprenda de eso.
+- **07/12 · Modo algoritmo con «Instagram en general».** Posts, reels, comentarios, anuncios, avisos y lluvia de números. *Motivo:* que la gente se dé cuenta.
+- **07/12 · Dato real con fuente al final de cada juego.** Instagram, «Instagram Ranking Explained»; Meta, resultados de 2025: 196.175 de 200.966 M$ salen de la publicidad, el 97,6 %. *Motivo:* no inventar.
+- **07/12 · Chat que se rompe a la 3.ª pregunta.**
+  - Algo salta por las letras mientras escribes.
+  - Desde la 2.ª pregunta, se pone encima y sugiere el final de la frase.
+  - En la 3.ª, mete palabras suyas.
+- **07/12 · Se mantiene el permiso «¿me dejas apuntar?».** Si la respuesta es «no», no apunta nada y la ficha lo dice.
+- **07/12 · Sin scroll y sin el mensaje de abajo** (`#voz-real` eliminado).
+- **07/12 · Fuera el test de 5 preguntas.** Ahora Algo hace una sola pregunta tras la 1.ª respuesta. *Motivo:* más rápido.
+
+## 5. QUÉ FALLÓ Y POR QUÉ
+**Resueltos (07/12):**
+- **La lluvia de números tapaba el juego entero.**
+  - *Causa:* el canvas se pintaba con un fondo casi opaco que se iba acumulando.
+  - *Solución:* borrar con `destination-out` para que el fondo quede transparente.
+- **Maqueta con 0 pisos.**
+  - *Causa:* la pieza empezaba fuera de la pantalla.
+  - *Solución:* sale junto a la torre y rebota sobre ella.
+- **Autocompletar ilegible a la 3.ª pregunta.**
+  - *Causa:* metía palabras cada 6 letras, en mitad de las palabras.
+  - *Solución:* solo tras un espacio y como mucho 2 veces.
+- **Respuesta rara a «¿qué sabes de mí?»** («q hora de scroll»).
+  - *Solución:* usa las dos deducciones más fuertes.
+- **En el móvil, el armario no cabía.**
+  - *Solución:* Algo más pequeño y prendas más compactas.
+
+**Pendientes o de riesgo:**
+- En el móvil en vertical, la habitación se ve pequeña porque la imagen es apaisada.
+- Google Fonts no carga en las pruebas locales sin red. En la web publicada sí carga.
+- Las cosas dibujadas encima del modo algoritmo (póster y pienso) son provisionales.
+
+## 6. SIGUIENTE PASO
+1. Manuela sube los archivos de la lista del apartado 3 por la web de GitHub (Add file → Upload files → Commit changes). Las carpetas `img/` y `versiones/` van dentro de su carpeta.
+2. **Verifica:** abre la web en una **ventana privada** pasados 2–10 minutos y haz el recorrido:
+   - entrada < 4 s;
+   - 4 juegos en los dos modos;
+   - chat con «sí» → se rompe a la 3.ª;
+   - el cuaderno aparece en modo real, encima del escritorio.
+3. Cuando lleguen las imágenes nuevas de Algo, sustituye las poses y comprueba que el parpadeo (`.parpado`, solo en la pose 1) cae en los ojos.

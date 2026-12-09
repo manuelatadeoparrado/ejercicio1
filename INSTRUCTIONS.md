@@ -289,3 +289,63 @@ LO SABRÉ PORQUE: hago el recorrido con «sí» y con «no» al permiso y abro e
 
 DECIDO YO: la idea de la gincana y la frase final.
 VERIFICA: yo.
+
+
+# V3 · 07/12 (después de hablar con Carla)
+
+## Escena 1 · Algo llega a su casa
+
+QUIERO: Algo entra andando hasta su puerta, la abre y se presenta en dos frases, con su personalidad. Sin preguntas y sin mi nombre. Dos opciones dichas por él: «pasa, te enseño mi cuarto» y «o hablamos ya».
+
+SERÁ BUENO SI:
+- Dura unos 3 segundos y se puede saltar tocando en cualquier sitio.
+- Las opciones suenan a Algo, no a un menú.
+
+NO SIRVE SI:
+- Tarda más de 4 segundos o hace preguntas.
+- Algo habla de Manuela.
+
+LO SABRÉ PORQUE: abro la web en una ventana privada y cuento los segundos hasta poder elegir.
+
+DECIDO YO: lo que dice Algo al llegar.
+VERIFICA: yo, mirándola. La IA comprueba que no hay scroll ni errores.
+
+## Escena 2 · La casa de Algo y los 4 juegos
+
+QUIERO: la habitación como pantalla principal, con el interruptor algoritmo/real y 4 objetos que abren juegos. Cada juego tiene dos versiones contradictorias:
+- Pósters de coches / Lego rosa → conducir. Algoritmo: posts, reels, comentarios, anuncios y números te tapan la carretera. Real: el coche rosa por el Eixample, cogiendo gorritos.
+- El perro → tirar la pelota. Algoritmo: el perro sale borroso («contenido no recomendado») y la pelota choca con anuncios de pienso. Real: el perro te la trae.
+- Bolsas / ropa → vestir a Algo. Algoritmo: cada prenda abre un «compra ya», con cuenta atrás, «no gracias, prefiero ir sin estilo», y algo se cuela en la cesta. Real: te pones lo que quieras, sin precios.
+- Láminas / planos → hacer una maqueta apilando pisos. Algoritmo: los avisos te distraen y aceleran la pieza. Real: tranquila.
+
+SERÁ BUENO SI:
+- Cada juego dura entre 15 y 20 segundos.
+- Al final sale qué has hecho (cifras), una frase de Algo y un dato real con fuente.
+- Puedo pasar a la otra versión con un botón.
+
+NO SIRVE SI:
+- Hay que hacer scroll o algo se sale de la pantalla.
+- En modo algoritmo se puede jugar tranquila (tiene que estorbar).
+
+LO SABRÉ PORQUE: juego los 4 en los dos modos, en ordenador y en móvil.
+
+DECIDO YO: los juegos, los textos de Algo y qué objetos los abren.
+VERIFICA: yo, jugando. La IA comprueba los datos reales con su fuente (Instagram, «Instagram Ranking Explained»; Meta, resultados de 2025).
+
+## Escena 3 · Habla con Algo (sobre ti)
+
+QUIERO: Algo usa lo que has hecho en su casa (juegos, hora, móvil u ordenador, cómo escribes) para decirte quién eres. Pide permiso antes. A la 1.ª pregunta acierta bastante y te pregunta algo a ti; a la 2.ª saca conclusiones absurdas; a la 3.ª se rompe y te enseña su ficha (sí/no). Mientras escribes, salta por las letras.
+
+SERÁ BUENO SI:
+- Todo lo que dice sale de lo que el visitante ha hecho, no de mí.
+- Se estropea a la 3.ª pregunta.
+- Si dices que no al permiso, no apunta nada y la ficha lo dice.
+
+NO SIRVE SI:
+- Sale mi nombre o mis respuestas.
+- Se guarda o se envía algo.
+
+LO SABRÉ PORQUE: juego 2 juegos, hablo con Algo con «sí» y luego con «no», y miro el cuaderno.
+
+DECIDO YO: las preguntas rápidas, la pregunta que hace Algo y las frases de cuando se rompe.
+VERIFICA: yo, leyendo. La IA prueba el recorrido entero.

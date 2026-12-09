@@ -182,3 +182,22 @@ Criterio: que al final Algo te haga un test a TI, no sobre mí, y que el cuadern
 Criterio: que el cuaderno se tenga que buscar, como en una gincana. 1 vuelta. ✅
 - Antes tenía su nombre siempre visible y se iba directo a él. ❌
 - Ahora no tiene punto ni nombre: solo se nota si pasas el ratón justo por encima. Algo da una pista al entrar («en el modo real está encima de algo de madera»).
+- Además, fuera los puntos de toda la habitación: se pincha directamente en cada objeto y, al pasar el ratón, sale su nombre. El cuaderno no tiene nombre ni brillo.
+
+
+## 07/12 · V3 después de hablar con Carla
+Criterio: que sea mucho más rápido, que vaya sobre quien entra y no sobre mí, y que todo quepa en una pantalla. 1 vuelta de propuesta + 1 de código. ✅ (pendiente: Algo más real con imágenes nuevas)
+- Carla: la entrada era lenta, la portada hacía preguntas, Algo hablaba de mí, la conversación tardaba en estropearse y había que bajar para leer el mensaje de abajo. ❌
+- Primero pedí la idea de las pantallas antes de crear nada. Elegí los 4 juegos propuestos (coche, perro, vestirse y maqueta) y mantener la pregunta «¿me dejas apuntar?».
+- Nuevo orden: Algo llega a su casa (3 s) → la casa con 4 juegos → Habla con Algo, que usa lo que has hecho para decirte quién eres y se rompe a la 3.ª pregunta.
+- En modo algoritmo los juegos se llenan de cosas de Instagram en general (posts, reels, comentarios, anuncios, avisos, lluvia de números). En modo real, limpios.
+- Cada juego acaba con un dato real con fuente: lo que mira Instagram para ordenar tu feed (Instagram, «Instagram Ranking Explained») y lo que gana Meta con la publicidad (resultados de 2025: 97,6 %).
+- El perro del juego es Julio, recortado de la imagen de Gemini de Algo con Julio.
+- Probado con Playwright en ordenador (1440×860) y móvil (iPhone 13): sin scroll y sin errores. Vídeo del recorrido en versiones/.
+Aprendido: pedir primero cómo serían las pantallas ahorra rehacer el código.
+
+## 07/12 · Primeros apuntes sobre la V3
+Criterio: que el coche sea en primera persona y más real, y que vestirse parezca una tienda de verdad. 1 vuelta. ✅ (pendiente de que lo pruebe en el ordenador)
+- Coche: lo veía soso y mal hecho. ❌ Ahora vas dentro del coche, en primera persona: carretera en 3D con curvas, edificios del Eixample, árboles, el volante y el salpicadero. En modo real el salpicadero es el Lego rosa, cogemos gorritos y esquivamos conos. En modo algoritmo caen del cielo corazones, posts, reels y anuncios que tienes que esquivar; si te los comes, se te pegan al cristal. En el salpicadero llevas el móvil con el feed corriendo.
+- Vestirse: no me gustaba que el texto se pusiera encima de la ropa ni el estilo de dibujo. ❌ En modo algoritmo ahora es una tienda tipo Instagram Shop / tienda de moda: «ALGO STORE», fotos de producto en fondo gris, precios tachados en rojo y «-40%», y una hoja de compra de abajo con «AÑADIR A LA CESTA». En modo real es «lo q hay en el armario», sin precios. Ya no hay nada superpuesto: lo que te pones sale en los huecos de «tu look».
+- Quitado el logo «manuela. TadeoParrado» de la barra.

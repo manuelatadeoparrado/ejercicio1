@@ -41,6 +41,11 @@ El objetivo es hacer visible la distancia entre quién soy y quién cree el algo
 - 25/11 · Debajo de cada respuesta de Algo sale lo mío (mi test de autoconocimiento). Lo de mi gente saldrá cuando tenga sus respuestas. Sin porcentajes en lo real.
 - 25/11 · Algo aprende del visitante solo si acepta, y no se guarda nada.
 - 25/11 · Dos habitaciones: la que se imagina Instagram (de catálogo) y la mía de verdad (hecha a partir de mis fotos).
+- 07/12 · V3 tras la sesión con Carla. Orden nuevo: entrada → la casa de Algo (con 4 juegos) → Habla con Algo. Motivo: la entrada era lenta y la conversación hablaba de mí; tiene que ir sobre quien entra.
+- 07/12 · Algo tiene personalidad propia y no dice mi nombre. La portada no hace preguntas: Algo llega a su casa y se presenta (unos 3 s).
+- 07/12 · 4 juegos que salen de objetos de la habitación: coche, perro, vestirse y maqueta. En modo algoritmo, lo de Instagram (posts, reels, comentarios, anuncios, avisos, números) te tapa; en modo real son limpios. Cada final lleva un dato real con fuente.
+- 07/12 · El chat se estropea a la 3.ª pregunta. Mientras escribes, Algo salta por las letras y a la 3.ª te termina las frases. Se mantiene el permiso «¿me dejas apuntar?».
+- 07/12 · Todo cabe en una pantalla, sin scroll. Fuera el mensaje de abajo de la habitación.
 
 ## Mis respuestas reales (test, nov. 2026)
 Viernes a la 1: trabajando · Lo que más me define: no sé · Día libre: todas · Compradora: sí · Planear o improvisar: improviso · Me conozco: a ratos · ¿Algo habla como yo?: no se parece · Horas de móvil: 4 h 30 · Techno: sí · Perros: sí (Julio, jack russell) · Coches y motos: sí · Me fío de Instagram: no · Tímida: depende · Igual en persona que por mensaje: depende · Subo mucho a Instagram: no · Ambiciosa: sí.
@@ -51,4 +56,4 @@ Que al hablar con Algo, la gente se pregunte qué sabe Instagram de ella (aún n
 ## Descartado
 
 ## Estado
-V2 hecha: la web final con Algo (entrada, chat, habitación y cuaderno). La V1 queda como «La investigación». Siguiente: meter las respuestas de mi gente cuando lleguen del test.
+V3 hecha (7/12): entrada rápida, la casa con 4 juegos, chat sobre el visitante, cuaderno. La V1 sigue como «La investigación». Siguiente: Algo más real con las imágenes nuevas que voy a pasar.

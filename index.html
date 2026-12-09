@@ -8,13 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body data-escena="entrada">
 
   <header class="barra">
     <ol class="pasos" id="pasos">
-      <li data-paso="1"><a href="#habitacion" data-ir="habitacion"><b>1</b>Juega en su casa <i id="contador">0/4</i></a></li>
+      <li data-paso="1"><a href="#habitacion" data-ir="habitacion"><b>1</b>Juega en su casa <i id="contador">0/3</i></a></li>
       <li data-paso="2"><a href="#hablar" data-ir="hablar"><b>2</b>Habla con Algo</a></li>
       <li data-paso="3"><a href="#habitacion" data-ir="habitacion"><b>3</b>Encuentra su cuaderno</a></li>
     </ol>
@@ -35,7 +35,7 @@
       </div>
       <div class="felpudo">hola</div>
     </div>
-    <div class="algo-entra" id="algo-entra"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-14.png" alt="Algo, un peluche marrón con gorrito verde lima"><span class="parpado izq"></span><span class="parpado der"></span><span class="brillo"></span></span></div>
+    <div class="algo-entra" id="algo-entra"><span class="cuerpo cuerpo-hd"><span class="sombra"></span><img src="img/algo-base.png" alt="Algo, un peluche marrón con gorrito verde lima"></span></div>
     <p class="globo globo-entrada" id="globo-entrada" hidden></p>
 
     <div class="opciones" id="opciones" hidden>
@@ -64,7 +64,7 @@
       <img class="cuarto-img img-algoritmo" src="img/habitacion-algoritmo.png" alt="La habitación que se imagina el algoritmo">
       <img class="cuarto-img img-real" src="img/habitacion-real.png" alt="La habitación de verdad">
       <div class="objetos" id="objetos"></div>
-      <div class="algo-cuarto" id="algo-cuarto"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-1.png" alt="Algo"><span class="parpado izq"></span><span class="parpado der"></span><span class="brillo"></span></span></div>
+      <div class="algo-cuarto" id="algo-cuarto"><span class="cuerpo cuerpo-hd"><span class="sombra"></span><img src="img/algo-base.png" alt="Algo"></span></div>
       <p class="globo globo-cuarto" id="globo-cuarto" hidden></p>
     </div>
 
@@ -75,7 +75,7 @@
         <button class="interruptor" id="juego-modo" type="button" aria-pressed="false"><span class="interruptor-algoritmo">versión instagram</span><span class="interruptor-bola"></span><span class="interruptor-real">versión de verdad</span></button>
         <p class="juego-ayuda" id="juego-ayuda"></p>
         <div class="juego-tiempo"><i id="juego-tiempo"></i></div>
-        <button class="cerrar" id="juego-cerrar" type="button" aria-label="Salir del juego">×</button>
+        <button class="salir" id="juego-cerrar" type="button">← volver a la casa <kbd>esc</kbd></button>
       </div>
       <div class="juego-zona" id="juego-zona"></div>
       <div class="juego-capa" id="juego-capa"></div>
@@ -89,7 +89,7 @@
         </div>
       </div>
       <div class="juego-final" id="juego-final" hidden>
-        <div class="juego-final-algo"><span class="cuerpo"><span class="sombra"></span><img id="final-algo" src="img/pose-10.png" alt=""><span class="brillo"></span></span></div>
+        <div class="juego-final-algo"><span class="cuerpo cuerpo-hd"><span class="sombra"></span><img id="final-algo" src="img/algo-rie.png" alt=""></span></div>
         <div>
           <p class="juego-final-frase" id="final-frase"></p>
           <p class="juego-final-cifras" id="final-cifras"></p>
@@ -109,57 +109,24 @@
        ========================================================= -->
   <section class="escena hablar" id="hablar">
     <div class="hablar-algo" id="hablar-algo">
-      <span class="cuerpo"><span class="sombra"></span><img id="algo-hablar" src="img/pose-1.png" alt="Algo"><span class="parpado izq"></span><span class="parpado der"></span><span class="brillo"></span></span>
+      <span class="cuerpo cuerpo-hd"><span class="sombra"></span><img id="algo-hablar" src="img/algo-base.png" alt="Algo"></span>
     </div>
 
     <div class="hablar-columna">
-      <div class="sabe" id="sabe" hidden>
-        <p class="etiqueta">Lo que Algo ya sabe de ti</p>
-        <ul id="sabe-lista"></ul>
-      </div>
-
-      <div class="conversacion" id="conversacion" aria-live="polite">
-        <p class="pregunta-grande" id="pregunta-grande"></p>
-        <p class="respuesta-grande" id="respuesta-grande"></p>
-      </div>
-
-      <div class="permiso" id="permiso">
-        <p class="permiso-titulo">antes de nada. ¿me dejas apuntar cosas de ti?</p>
-        <p>Algo se fija en lo que haces y escribes para sacar conclusiones, como Instagram. No se guarda ni se envía nada: todo se queda en esta pestaña y se borra al cerrarla.</p>
-        <div class="permiso-botones">
-          <button type="button" class="boton" data-permiso="si">sí, apunta</button>
-          <button type="button" class="boton boton-borde" data-permiso="no">no, solo hablar</button>
-        </div>
-      </div>
-
-      <div class="algo-pregunta" id="algo-pregunta" hidden></div>
-
-      <div class="preguntar" id="preguntar" hidden>
-        <div class="rapidas" id="rapidas"></div>
-        <form class="escribir" id="form">
-          <label class="oculto" for="entrada-texto">Pregúntale algo a Algo</label>
-          <div class="escribir-caja">
-            <input id="entrada-texto" type="text" placeholder="pregúntale lo que quieras…" autocomplete="off" maxlength="80">
-            <span class="sugerencia" id="sugerencia" aria-hidden="true"></span>
-          </div>
-          <button type="submit" aria-label="Enviar">→</button>
-        </form>
-      </div>
+      <div class="chat-log" id="chat-log" aria-live="polite"></div>
+      <div class="chat-opciones" id="chat-opciones"></div>
+      <p class="chat-privacidad">Nada de lo que haces aquí se guarda ni se envía: se borra al cerrar la pestaña.</p>
 
       <div class="ficha" id="ficha" hidden>
         <p class="etiqueta">Lo que Algo ha decidido que eres</p>
         <p class="ficha-frase" id="ficha-frase"></p>
-        <p class="ficha-ayuda">¿Es verdad? Márcalo tú.</p>
-        <ul class="grafica" id="grafica"></ul>
+        <ul class="ficha-lista" id="ficha-lista"></ul>
         <div class="ficha-pie">
-          <p>Lo ha apuntado todo en su cuaderno. <b>Está en su escritorio: ve a leerlo.</b></p>
-          <a class="boton" href="#habitacion" data-ir="habitacion">ir a por el cuaderno →</a>
+          <p>Lo ha apuntado todo en su cuaderno, en su casa.</p>
+          <a class="boton" href="#habitacion" data-ir="habitacion">leer su cuaderno →</a>
         </div>
       </div>
     </div>
-
-    <!-- Algo pequeño que salta por las letras mientras escribes -->
-    <div class="saltarin" id="saltarin" aria-hidden="true"><span class="cuerpo"><span class="sombra"></span><img src="img/pose-7.png" alt=""></span></div>
   </section>
 
   <!-- El cuaderno de apuntes de Algo -->
@@ -176,8 +143,8 @@
     </div>
   </div>
 
-  <script src="respuestas.js?v=11"></script>
-  <script src="juegos.js?v=11"></script>
-  <script src="script.js?v=11"></script>
+  <script src="respuestas.js?v=14"></script>
+  <script src="juegos.js?v=14"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>

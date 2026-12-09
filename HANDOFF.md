@@ -31,7 +31,18 @@ No confundir con el curso de Figma de Tona y Carla. Carla dio feedback sobre est
 
 **09/12, que se entienda sola:** pasos fijos arriba (1 Juega en su casa 0/4 · 2 Habla con Algo · 3 Encuentra su cuaderno) con el actual marcado y ✓ en los hechos; texto de qué es Algo en la portada; la casa empieza en modo real; los 4 juegos siempre marcados con ✦ y un latido; interruptor «como lo ve instagram / de verdad»; pantalla de antes de cada juego (cómo se juega, cuánto dura, qué versión es) con botón «empezar»; al acabar, botón «hablar con algo →»; el cuaderno se marca con ✦ cuando ya has hablado. Caché `?v=11`.
 
-**Pendiente:**
+**09/12 (tarde), tras probarla subida:**
+- La casa empieza en modo Instagram.
+- Hay 3 juegos, marcados igual en las dos habitaciones. Coche: maleta / Lego rosa. Vístete: perchero / ropa. Maqueta: láminas / planos.
+- **El juego del perro se ha quitado**, porque no tenía finalidad. Julio solo habla.
+- Para salir del juego: botón grande «← volver a la casa», la tecla ESC o, en el cuaderno, hacer clic fuera.
+- **Chat rehecho con lógica:** Algo saluda y te pide permiso. Te cuenta 3 cosas, cada una con su prueba («en el coche cerraste 6 cosas… así que…»), y tú dices sí o no. Luego le preguntas tú: «¿cómo lo sabes?», «¿para qué lo quieres?», «¿me conoces de verdad?». Con la última se rompe y admite «no te conozco», y sale la ficha con tus sí/no.
+- Fuera el texto libre, el Algo que saltaba por las letras y el cambio de cara a cada letra (se veía con fallos).
+- Caché `?v=12`.
+
+**Pendiente:** calidad de Algo. Las poses salen de hojas pequeñas de Gemini ampliadas, por eso se ven borrosas. Se han pedido vídeos de Gemini (fondo blanco) para el chat y poses sueltas en alta resolución.
+
+**Otros pendientes:**
 - Algo más real: Manuela va a pasar imágenes nuevas. Cambiarlas en `img/pose-N.png`, en el mismo lienzo de 560×540 y sin fondo.
 - La foto del modo algoritmo no tiene pósters de coches ni perro. Por eso se dibujan encima con HTML (`.extra-poster` y `.extra-pienso`). Lo ideal es pedir a Gemini que los añada a la imagen.
 - No se ha encontrado la carpeta «datos descargados» con el material de Carla. Preguntarle dónde está.

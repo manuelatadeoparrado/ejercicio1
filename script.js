@@ -17,11 +17,38 @@ const euros = (n) => n.toFixed(2).replace('.', ',') + ' €';
 const POSE = { quieto: 1, saluda: 2, habla: 3, anda: 4, anda2: 5, empuja: 6, salta: 7, sentado: 8, piensa: 9, rie: 10, sorpresa: 11, saturado: 12, movil: 13, corre: 14, lado: 15, baila: 16, brinco: 17, sentadoSaluda: 18, duerme: 19, senala: 20, tapaOjos: 21, espalda: 22, ladoIzq: 23 };
 Object.values(POSE).forEach((n) => { const i = new Image(); i.src = `img/pose-${n}.png`; });
 function pose(img, nombre) {
+  // Algo en alta calidad: solo cambia la cara (ríe o normal); el movimiento lo hace el CSS
+  if (img.closest('.cuerpo-hd')) {
+    img.dataset.fija = ['rie', 'baila', 'brinco'].includes(nombre) ? 'rie' : 'base';
+    img.src = `img/algo-${img.dataset.fija}.png`;
+    return;
+  }
   const n = POSE[nombre] || 1;
   img.src = `img/pose-${n}.png`;
   const cuerpo = img.closest('.cuerpo');
   if (cuerpo) { cuerpo.dataset.pose = n; cuerpo.style.setProperty('--forma', `url(img/pose-${n}.png)`); }
 }
+
+// ---------- Algo habla: mueve la boca un rato ----------
+function hablarImg(img, ms) {
+  clearInterval(img._boca);
+  const fija = () => `img/algo-${img.dataset.fija || 'base'}.png`;
+  let abierta = false;
+  img._boca = setInterval(() => { abierta = !abierta && Math.random() > 0.2; img.src = abierta ? 'img/algo-habla.png' : fija(); }, 130);
+  setTimeout(() => { clearInterval(img._boca); img.src = fija(); }, ms);
+}
+// parpadeo de todos los Algo en alta calidad
+(function parpadeoHD() {
+  setTimeout(() => {
+    document.querySelectorAll('.cuerpo-hd img').forEach((img) => {
+      if (img.src.includes('algo-base') && Math.random() > 0.4) {
+        img.src = 'img/algo-parpadea.png';
+        setTimeout(() => { if (img.src.includes('parpadea')) img.src = 'img/algo-base.png'; }, 130);
+      }
+    });
+    parpadeoHD();
+  }, 2200 + Math.random() * 2500);
+})();
 
 // ---------- Algo está vivo: parpadea ----------
 function darVida(c) {
@@ -36,7 +63,7 @@ function darVida(c) {
   };
   setTimeout(parpadear, 1000 + Math.random() * 2000);
 }
-document.querySelectorAll('.cuerpo').forEach(darVida);
+document.querySelectorAll('.cuerpo:not(.cuerpo-hd)').forEach(darVida);
 
 // =============================================================
 // LO QUE ALGO VA SABIENDO DE TI (solo en memoria)
@@ -90,6 +117,7 @@ const algoEntra = $('#algo-entra');
 const globoEntrada = $('#globo-entrada');
 
 async function escribirGlobo(globo, texto, ms = 28) {
+  hablarImg(algoEntra.querySelector('img'), texto.length * ms + 300);
   globo.hidden = true; void globo.offsetWidth;
   globo.textContent = ''; globo.hidden = false;
   for (const l of texto) { globo.textContent += l; await esperar(ms); }
@@ -172,6 +200,7 @@ function decir(texto) {
   globoCuarto.style.left = Math.min(Math.max(pie.x, 16), 84) + '%';
   globoCuarto.style.top = Math.max(pie.y - 24 * pie.esc - 1, 14) + '%';
   globoCuarto.hidden = false;
+  hablarImg(imgCuarto, Math.min(2400, 400 + texto.length * 40));
 }
 
 async function irObjeto(o) {
@@ -247,15 +276,14 @@ function entrarHabitacion() {
   if (chat.terminado && !pistaDada) {
     pistaDada = true;
     pose(imgCuarto, 'piensa');
-    cambiarModo(true);
-    setTimeout(() => decir('he apuntado todo lo q se de ti en mi cuaderno. esta encima del escritorio, tocalo'), 400);
+    setTimeout(() => decir('he apuntado todo lo q se de ti en mi cuaderno. toca el ✦'), 400);
     return;
   }
   if (!primeraVisita) return;
   primeraVisita = false;
   pose(imgCuarto, 'saluda');
-  cambiarModo(true);
-  setTimeout(() => decir('mi cuarto. toca lo q tiene ✦ para jugar'), 350);
+  cambiarModo(false);
+  setTimeout(() => decir('mi casa, como la ve instagram. toca lo q tiene ✦ para jugar'), 350);
 }
 
 // ---------- los juegos ----------
@@ -333,7 +361,7 @@ function abrirJuego(id, modo) {
     capa.querySelectorAll('.ig, .lluvia').forEach((n) => { n.style.pointerEvents = 'none'; });
     huella.juegos[id + '-' + modo] = res.huella;
     jugados.add(id);
-    $('#contador').textContent = `${jugados.size}/4`;
+    $('#contador').textContent = `${jugados.size}/3`;
     $('#ir-hablar').hidden = false;
     actualizarPasos();
     pose($('#final-algo'), modo === 'real' ? 'baila' : 'movil');
@@ -360,323 +388,205 @@ $('#final-hablar').addEventListener('click', () => { cerrarJuego(); history.push
 function despuesDeJugar() {
   if (!jugados.size) return;
   pose(imgCuarto, 'rie');
-  decir(jugados.size >= 4 ? 'ya lo has jugado todo. vale, ya se quien eres. ven a hablar' : `vale, ya se cosas de ti. quedan ${4 - jugados.size} juegos. o ven a hablar`);
+  decir(jugados.size >= 3 ? 'ya lo has jugado todo. ven a hablar conmigo' : `vale, ya se cosas de ti. quedan ${3 - jugados.size} juegos. o ven a hablar`);
 }
 
 // =============================================================
 // 3 · HABLA CON ALGO
+// Una conversación con lógica: Algo te cuenta lo que ha deducido
+// de lo que has hecho en su casa (con la prueba), tú dices si acierta,
+// luego le preguntas tú. A la pregunta «¿me conoces de verdad?» se rompe.
 // =============================================================
-const chat = { aprende: null, preguntas: 0, ocupado: false, terminado: false, perfil: {}, veredicto: {}, cosas: [] };
+const chat = { aprende: null, terminado: false, empezado: false, cosas: [], veredicto: [], hechas: new Set() };
 const algoImg = $('#algo-hablar');
-const saltarin = $('#saltarin');
-const entradaTexto = $('#entrada-texto');
-let colados = 0;
+// Algo en el chat: 4 fotos iguales en las que solo cambia la cara (base, habla, parpadea, rie)
+['base', 'habla', 'parpadea', 'rie'].forEach((n) => { const i = new Image(); i.src = `img/algo-${n}.png`; });
+let caraFija = 'base', boca = 0;
+function cara(n) { caraFija = n === 'rie' || n === 'baila' ? 'rie' : 'base'; algoImg.src = `img/algo-${caraFija}.png`; }
+function moverBoca(ms) {
+  clearInterval(boca);
+  let abierta = false;
+  boca = setInterval(() => { abierta = !abierta && Math.random() > 0.2; algoImg.src = `img/algo-${abierta ? 'habla' : caraFija}.png`; }, 130);
+  setTimeout(() => { clearInterval(boca); algoImg.src = `img/algo-${caraFija}.png`; }, ms);
+}
+(function parpadeo() {
+  setTimeout(() => {
+    if (caraFija === 'base' && algoImg.src.includes('algo-base')) { algoImg.src = 'img/algo-parpadea.png'; setTimeout(() => { if (algoImg.src.includes('parpadea')) algoImg.src = `img/algo-${caraFija}.png`; }, 130); }
+    parpadeo();
+  }, 2500 + Math.random() * 3000);
+})();
+const log = $('#chat-log');
+const opcionesChat = $('#chat-opciones');
 
-function entrarHablar() { pose(algoImg, 'quieto'); }
+function entrarHablar() {
+  cara('quieto');
+  if (!chat.empezado) { chat.empezado = true; empezarChat(); }
+}
 
-// Algo te mira: se inclina hacia el ratón
+// Algo te mira: se inclina un poco hacia el ratón
 document.addEventListener('pointermove', (e) => {
   if (document.body.dataset.escena !== 'hablar') return;
   const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
   const c = algoImg.closest('.cuerpo');
-  c.style.setProperty('--ry', (x * 26).toFixed(1) + 'deg');
-  c.style.setProperty('--rx', (-y * 12).toFixed(1) + 'deg');
-  c.style.setProperty('--lx', (50 + x * 70).toFixed(0) + '%');
-  c.style.setProperty('--ly', (40 + y * 60).toFixed(0) + '%');
+  c.style.setProperty('--ry', (x * 14).toFixed(1) + 'deg');
+  c.style.setProperty('--rx', (-y * 6).toFixed(1) + 'deg');
 });
 
-async function algoDice(texto, nombrePose = 'habla', lento = false) {
-  const r = $('#respuesta-grande');
-  pose(algoImg, nombrePose === 'habla' ? 'quieto' : nombrePose);
-  r.innerHTML = '<span class="cursor"></span>';
-  await esperar(lento ? 900 : 300);
+function burbuja(quien, texto) {
+  const p = document.createElement('p');
+  p.className = 'msg msg-' + quien;
+  p.textContent = texto;
+  log.appendChild(p);
+  log.scrollTop = log.scrollHeight;
+  return p;
+}
+// Algo escribe: primero los tres puntos, luego el mensaje entero, sin cambiar de cara a cada letra
+async function algoDice(texto, gesto = 'base') {
+  const p = burbuja('algo', '');
+  p.classList.add('escribiendo');
+  p.innerHTML = '<i></i><i></i><i></i>';
+  await esperar(Math.min(900, 300 + texto.length * 10));
+  p.classList.remove('escribiendo');
+  p.textContent = texto;
+  log.scrollTop = log.scrollHeight;
+  cara(gesto);
+  // mueve la boca mientras "lo dice"
+  const dura = Math.min(2600, 500 + texto.length * 40);
   $('#hablar-algo').classList.add('hablando');
-  r.textContent = '';
-  let i = 0;
-  for (const letra of texto) {
-    r.textContent += letra;
-    if (nombrePose === 'habla' && i++ % 4 === 0) pose(algoImg, (i / 4) % 2 < 1 ? 'sorpresa' : 'quieto');
-    await esperar(lento ? 45 : 18);
-  }
+  moverBoca(dura);
+  await esperar(dura);
   $('#hablar-algo').classList.remove('hablando');
-  if (nombrePose === 'habla') pose(algoImg, 'quieto');
+}
+function tuDices(texto) { burbuja('tu', texto); }
+function opciones(lista) {
+  opcionesChat.innerHTML = '';
+  return new Promise((res) => lista.forEach(([texto, valor]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = texto;
+    b.onclick = () => { opcionesChat.innerHTML = ''; tuDices(texto); res(valor); };
+    opcionesChat.appendChild(b);
+  }));
 }
 
-// ---------- lo que Algo deduce de ti ----------
+// ---------- lo que Algo deduce de ti: [prueba, conclusión] ----------
 function observar() {
   const o = [];
-  const ahora = new Date();
-  const h = ahora.getHours();
-  const hora = `${h}:${String(ahora.getMinutes()).padStart(2, '0')}`;
-  if (h >= 22 || h < 6) o.push(['te va la noche', 86, `son las ${hora}. a estas horas la gente mira reels`]);
-  else if (h < 12) o.push(['madrugas', 72, `son las ${hora}. pronto pa estar aqui`]);
-  else o.push(['haces scroll por la tarde', 64, `son las ${hora}. hora de scroll`]);
-  if (matchMedia('(pointer: coarse)').matches) o.push(['no sueltas el móvil', 81, 'me hablas desde el movil. como todos']);
-  else o.push(['usas más el ordenador', 68, 'vienes desde un ordenador. trabajando, no?']);
   const j = huella.juegos;
-  const ca = j['coche-algoritmo'], cr = j['coche-real'], ja = j['julio-algoritmo'], jr = j['julio-real'];
-  const pa = j['compras-algoritmo'], pr = j['compras-real'], ma = j['maqueta-algoritmo'], mr = j['maqueta-real'];
-  if (ca && ca.tocados) o.push(['te paras en los reels', 90, `en el coche te paraste a mirar ${ca.tocados} cosas`]);
-  else if (ca && ca.cerrados > 3) o.push(['cierras anuncios rapidísimo', 78, `cerraste ${ca.cerrados} cosas muy rapido. eso es q las ves mucho`]);
-  if (cr) o.push(['te gustan los coches', 88, `cogiste ${cr.gorros} gorritos conduciendo. te gustan los coches`]);
-  if (jr && jr.lanzamientos) o.push(['te gustan los perros', 93, `tiraste la pelota ${jr.lanzamientos} veces. te gustan los perros`]);
-  if (ja) o.push(['vas a comprar pienso', 74, ja.tocados ? 'tocaste anuncios de perros. ahora te saldran mas' : `te enseñe ${ja.anuncios} anuncios de perros. alguno te gusto`]);
-  if (pa) o.push(pa.cesta > 0 ? ['compras por impulso', 84, `${euros(pa.cesta)} en la cesta en 16 segundos`] : ['no te dejas convencer', 61, 'no compraste nada. lo intentare mas']);
-  if (pr) o.push(['vas a tu rollo', 70, 'te vestiste sin mirar precios']);
-  if (mr) o.push(['tienes paciencia', 77, `${mr.pisos} pisos de maqueta sin prisa`]);
-  if (ma) o.push(['te distraen los avisos', 82, `${ma.avisos} avisos mientras construias`]);
-  if (huella.real > huella.algoritmo + 1) o.push(['prefieres lo real', 66, 'te gusta mas el modo real. sospechoso']);
-  if (!Object.keys(j).length) o.push(['te da corte tocar', 55, 'no has tocado nada en mi casa. te da corte?']);
-  return o;
+  const ca = j['coche-algoritmo'], cr = j['coche-real'];
+  const pa = j['compras-algoritmo'], pr = j['compras-real'];
+  const ma = j['maqueta-algoritmo'], mr = j['maqueta-real'];
+  if (ca) o.push(ca.tocados ? [`en el coche te paraste a mirar ${ca.tocados} cosas de las que caian`, 'te enganchan los reels'] : [`en el coche cerraste ${ca.cerrados} cosas en segundos`, 'ves tantos anuncios que ya los cierras sin mirar']);
+  if (pa) o.push(pa.cesta > 0 ? [`en la tienda metiste ${euros(pa.cesta)} en la cesta en unos segundos`, 'compras por impulso'] : ['en la tienda dijiste que no a todo', 'eres dificil de convencer']);
+  if (ma) o.push([`mientras hacias la maqueta te saltaron ${ma.avisos} avisos`, 'te distraes con el movil']);
+  if (cr) o.push([`cogiste ${cr.gorros} gorritos conduciendo por barcelona`, 'te gustan los coches']);
+  if (pr) o.push(['te vestiste sin mirar ningun precio', 'vas a tu rollo con la ropa']);
+  if (mr) o.push([`hiciste ${mr.pisos} pisos de maqueta sin prisa`, 'tienes paciencia']);
+  const ahora = new Date(), h = ahora.getHours();
+  const hora = `${h}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+  o.push([`son las ${hora} y estas aqui`, h >= 22 || h < 6 ? 'a estas horas sueles estar con el movil' : h < 12 ? 'miras el movil nada mas levantarte' : 'por la tarde haces mucho scroll']);
+  o.push(matchMedia('(pointer: coarse)').matches ? ['me estas mirando desde un movil', 'no sueltas el movil'] : ['me estas mirando desde un ordenador', 'pasas muchas horas delante de una pantalla']);
+  if (huella.objetos > 2) o.push([`has tocado ${huella.objetos} cosas de mi casa`, 'te gusta cotillear']);
+  return o.slice(0, 3);
 }
 
-function apuntar(etiqueta, pct, nuevo = true) {
-  if (!chat.aprende) return;
-  chat.perfil[etiqueta] = Math.min(99, Math.max(chat.perfil[etiqueta] || 0, pct));
-  $('#sabe').hidden = false;
-  const ul = $('#sabe-lista');
-  ul.innerHTML = '';
-  Object.entries(chat.perfil).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([k, v]) => {
-    const li = document.createElement('li');
-    li.innerHTML = `${k}<b>${v}%</b>`;
-    if (nuevo && k === etiqueta) li.className = 'nuevo';
-    ul.appendChild(li);
-  });
-}
-
-document.querySelectorAll('[data-permiso]').forEach((b) => b.addEventListener('click', async () => {
-  chat.aprende = b.dataset.permiso === 'si';
-  $('#permiso').hidden = true;
+async function empezarChat() {
+  log.innerHTML = '';
+  $('#ficha').hidden = true;
+  cara('saluda');
+  await algoDice('hola. soy algo, el algoritmo', 'saluda');
+  await algoDice(jugados.size ? 'he estado mirando lo que hacias en mi casa' : 'no has jugado en mi casa, pero ya se cosas de ti igual', 'quieto');
+  await algoDice('¿te cuento lo que he aprendido de ti?', 'piensa');
+  let r = await opciones([['sí, cuéntamelo', 'si'], ['no, gracias', 'no']]);
+  if (r === 'no') {
+    chat.aprende = false;
+    await algoDice('vale, no lo cuento', 'tapaOjos');
+    await algoDice('pero instagram no te lo pregunta. lo hace igual', 'quieto');
+    r = await opciones([['bueno, cuéntamelo', 'si'], ['volver a su casa', 'salir']]);
+    if (r === 'salir') { chat.terminado = true; history.pushState(null, '', '#habitacion'); irA('habitacion'); return; }
+  }
+  chat.aprende = true;
   chat.cosas = observar();
-  if (chat.aprende) {
-    await algoDice('vale. pues ya se unas cosas', 'rie');
-    for (const [k, v] of chat.cosas) { apuntar(k, v); await esperar(260); }
-    await algoDice(chat.cosas[chat.cosas.length > 2 ? 2 : 0][2]);
-  } else {
-    await algoDice('vale, no miro. aunque ya he visto cosas, eh', 'tapaOjos');
+  for (const [prueba, conclusion] of chat.cosas) {
+    await algoDice(prueba, 'quieto');
+    await algoDice(`asi que ${conclusion}. ¿acierto?`, 'piensa');
+    const v = await opciones([['sí', 'si'], ['no', 'no']]);
+    chat.veredicto.push(v);
+    await algoDice(v === 'si' ? azar(['lo sabia', 'bien. apuntado']) : azar(['me da igual, ya lo he apuntado', 'me fio mas de lo que haces que de lo que dices']), v === 'si' ? 'rie' : 'quieto');
   }
-  pintarRapidas();
-  $('#preguntar').hidden = false;
-}));
-
-function pintarRapidas() {
-  const r = $('#rapidas');
-  r.innerHTML = '';
-  RAPIDAS.slice().sort(() => Math.random() - 0.5).slice(0, 3).forEach((t) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = t;
-    b.addEventListener('click', () => preguntar(t, true));
-    r.appendChild(b);
-  });
+  await algoDice('ahora pregúntame tú', 'saluda');
+  preguntasTu();
 }
 
-// ---------- mientras escribes, Algo salta por las letras ----------
-function pintarEscribiendo(texto) {
-  const p = $('#pregunta-grande');
-  p.innerHTML = '';
-  [...texto].forEach((l) => { const s = document.createElement('span'); s.className = 'letra'; s.textContent = l; p.appendChild(s); });
-  const letras = p.querySelectorAll('.letra');
-  if (!letras.length) { saltarin.style.left = '-200px'; return; }
-  const ultima = letras[letras.length - 1];
-  const r = ultima.getBoundingClientRect(), h = $('#hablar').getBoundingClientRect();
-  saltarin.classList.toggle('estorba', chat.preguntas >= 1);
-  saltarin.style.left = r.left - h.left + r.width / 2 + 'px';
-  saltarin.style.top = r.top - h.top + (chat.preguntas >= 1 ? r.height * 0.6 : 4) + 'px';
-  saltarin.classList.remove('salta'); void saltarin.offsetWidth; saltarin.classList.add('salta');
-  if (chat.preguntas >= 1) letras.forEach((s, i) => s.classList.toggle('pisada', i >= letras.length - 3));
-}
-function sugerir(texto) {
-  const s = $('#sugerencia');
-  if (chat.preguntas < 1 || texto.length < 3) { s.innerHTML = ''; return; }
-  const top = Object.keys(chat.perfil)[0] || 'los reels';
-  const extra = chat.preguntas >= 2 ? ` y por qué soy ${top}` : ' de verdad';
-  s.innerHTML = `<i>${texto.replace(/</g, '&lt;')}</i>${extra}`;
-}
-entradaTexto.addEventListener('keydown', (e) => {
-  const t = performance.now();
-  if (!huella.primeraTecla) huella.primeraTecla = t;
-  huella.ultimaTecla = t;
-  if (e.key === 'Backspace') huella.borrados++; else if (e.key.length === 1) huella.teclas++;
-});
-entradaTexto.addEventListener('input', () => {
-  let v = entradaTexto.value;
-  // a la 3.ª pregunta Algo te termina las frases (mete palabras suyas)
-  if (chat.preguntas >= 2 && colados < 2 && v.endsWith(' ') && v.trim().length > 2) {
-    colados++;
-    v += azar(['reels ', 'comprar ', 'gym ', 'likes ', 'ofertas ']);
-    entradaTexto.value = v;
-  }
-  pintarEscribiendo(v);
-  sugerir(v);
-});
-entradaTexto.addEventListener('blur', () => { if (!entradaTexto.value) saltarin.style.left = '-200px'; });
-
-function analizarEscritura() {
-  const seg = Math.max(0.5, (huella.ultimaTecla - huella.primeraTecla) / 1000);
-  const vel = huella.teclas / seg;
-  if (huella.borrados > 3) apuntar('dudas mucho (borras)', 79);
-  else if (vel > 4) apuntar('escribes rápido', 73);
-  else if (huella.teclas > 0) apuntar('piensas antes de escribir', 68);
-  huella.teclas = 0; huella.borrados = 0; huella.primeraTecla = 0;
+const PREGUNTAS = {
+  como: ['¿cómo lo sabes?', ['por lo que haces: lo que tocas, cuanto tardas, a que hora entras, desde donde', 'no hace falta que me digas nada']],
+  para: ['¿para qué lo quieres?', ['para enseñarte cosas que te hagan quedarte mas rato', 'y anuncios. casi todo lo que gana instagram sale de la publicidad']]
+};
+async function preguntasTu() {
+  const lista = Object.entries(PREGUNTAS).filter(([k]) => !chat.hechas.has(k)).map(([k, v]) => [v[0], k]);
+  lista.push(['¿me conoces de verdad?', 'conoces']);
+  const r = await opciones(lista);
+  if (r === 'conoces') return romperse();
+  chat.hechas.add(r);
+  for (const t of PREGUNTAS[r][1]) await algoDice(t, 'quieto');
+  preguntasTu();
 }
 
-function tema(t) {
-  const x = limpiar(t);
-  if (/sabes|conoces/.test(x)) return 'sabes';
-  if (/gusta|gusto/.test(x)) return 'gusta';
-  if (/quien|como soy/.test(x)) return 'quien';
-  if (/ensenas|enseñas|sale|feed/.test(x)) return 'ensenas';
-  if (/haces|vendes|datos|para que/.test(x)) return 'haces';
-  return 'otro';
-}
-
-async function preguntar(texto, rapida) {
-  if (chat.ocupado || chat.terminado || !texto.trim()) return;
-  chat.ocupado = true;
-  chat.preguntas++;
-  colados = 0;
-  $('#rapidas').innerHTML = '';
-  $('#sugerencia').innerHTML = '';
-  saltarin.style.left = '-200px';
-  $('#pregunta-grande').textContent = texto;
-  if (!rapida) analizarEscritura();
-  const cosas = chat.cosas.length ? chat.cosas : observar();
-  const top = Object.entries(chat.perfil).sort((a, b) => b[1] - a[1]).map(([k]) => k);
-  const nombres = top.length ? top : cosas.map((c) => c[0]);
-
-  if (chat.preguntas === 1) {
-    // 1.ª: muy seguro y bastante acertado
-    const tp = tema(texto);
-    const gusto = cosas.find((c) => /gustan|impulso|reels/.test(c[0]));
-    const fuertes = cosas.slice().sort((x, y) => y[1] - x[1]);
-    const resp = {
-      sabes: `se q ${fuertes[0][0]} y q ${fuertes[1][0]}. ${fuertes[0][2]}`,
-      gusta: gusto ? `${gusto[0]}. ${gusto[2]}` : 'los reels. como a todo el mundo',
-      quien: `facil. ${nombres.slice(0, 3).join(', ')}. eso eres tu`,
-      ensenas: 'pq te quedas mirando. cada segundo q miras cuenta',
-      haces: 'te enseño anuncios. de algo tengo q vivir',
-      otro: `no se, pero ${cosas[cosas.length - 1][2]}`
-    }[tp];
-    await algoDice(resp);
-    await esperar(300);
-    await algoDice(PREGUNTA_ALGO.texto, 'piensa');
-    const caja = $('#algo-pregunta');
-    caja.innerHTML = ''; caja.hidden = false;
-    $('#preguntar').hidden = true;
-    const et = await new Promise((res) => PREGUNTA_ALGO.opciones.forEach(([t, e]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
-      b.onclick = () => res(e); caja.appendChild(b);
-    }));
-    caja.hidden = true;
-    apuntar(et, 95);
-    await algoDice('apuntado. al 95%', 'rie');
-    $('#preguntar').hidden = false;
-    pintarRapidas();
-  } else if (chat.preguntas === 2) {
-    // 2.ª: se lía y saca conclusiones absurdas
-    document.body.classList.add('dudando');
-    const a = nombres[0] || 'haces scroll', b = nombres[1] || 'te va la noche';
-    const salto = azar(['una freidora de aire', 'un billete a lisboa', 'un curso de crossfit', 'unas bambas de 130 €', 'un perro de raza']);
-    apuntar(`quieres ${salto}`, 71);
-    await algoDice(`mmm… ${a} y ${b}. asi q tu vas a comprar ${salto}. a q si`, 'piensa', true);
-    pintarRapidas();
-  } else {
-    await algoDice('a ver, eso es fac', 'habla');
-    await romperse();
-  }
-  chat.ocupado = false;
-}
-
-$('#form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const t = entradaTexto.value;
-  entradaTexto.value = '';
-  preguntar(t, false);
-});
-
-// ---------- se estropea ----------
+// ---------- se rompe ----------
 async function romperse() {
-  chat.terminado = true;
-  $('#preguntar').hidden = true;
-  document.body.classList.remove('dudando');
+  await algoDice('claro que si. eres…', 'quieto');
   document.body.classList.add('saturando');
-  pose(algoImg, 'saturado');
-  const escena = $('#hablar');
-  for (let i = 0; i < 16; i++) {
-    const c = document.createElement('img');
-    c.src = `img/pose-${azar([1, 2, 10, 11, 12, 13, 14, 16, 17, 20, 21])}.png`; c.className = 'clon'; c.alt = '';
-    c.style.left = Math.random() * 90 + '%';
-    c.style.top = 5 + Math.random() * 75 + '%';
-    c.style.animationDelay = i * 0.06 + 's';
-    escena.appendChild(c);
-  }
-  const r = $('#respuesta-grande');
-  for (const t of ROTO) { r.textContent = t; await esperar(520); }
+  cara('saturado');
+  const lio = ['te gustan los perros', 'no. los coches', 'madrugas', 'no. trasnochas', 'vas a comprar una freidora', 'eres… eres…'];
+  for (const t of lio) { burbuja('algo', t).classList.add('roto'); await esperar(380); }
   document.body.classList.remove('saturando');
-  document.querySelectorAll('.clon').forEach((c) => c.remove());
-  $('#conversacion').hidden = true;
-  $('#sabe').hidden = true;
-  pose(algoImg, chat.aprende ? 'baila' : 'sentadoSaluda');
+  await esperar(300);
+  const noes = chat.veredicto.filter((v) => v === 'no').length;
+  await algoDice('vale. no. no te conozco', 'sentado');
+  await algoDice(noes ? `me has dicho que no ${noes} ${noes === 1 ? 'vez' : 'veces'} y aun asi lo he apuntado todo` : 'solo se lo que haces. y con eso te calculo', 'sentado');
+  chat.terminado = true;
   mostrarFicha();
 }
 
 function mostrarFicha() {
-  const seg = Math.round((Date.now() - huella.inicio) / 1000);
-  const ul = $('#grafica');
-  ul.innerHTML = '';
-  if (chat.aprende) {
-    const top = Object.entries(chat.perfil).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    $('#ficha-frase').textContent = `${seg} segundos y 3 preguntas. ya se quien eres: ${top.slice(0, 3).map(([k]) => k).join(', ')}.`;
-    $('.ficha-ayuda').hidden = false;
-    top.forEach(([k, v]) => {
-      const li = document.createElement('li');
-      li.innerHTML = `<div class="barra-rasgo"><i></i><span>${k}<em>${v}%</em></span></div>
-        <div class="si-no"><button type="button" data-v="si" aria-pressed="false">sí</button><button type="button" data-v="no" aria-pressed="false">no</button></div>`;
-      li.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-        chat.veredicto[k] = b.dataset.v;
-        li.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-      }));
-      ul.appendChild(li);
-      requestAnimationFrame(() => { li.querySelector('i').style.width = v + '%'; });
-    });
-  } else {
-    $('#ficha-frase').textContent = 'no te he apuntado nada pq me dijiste q no. instagram no te lo pregunta.';
-    $('.ficha-ayuda').hidden = true;
-  }
+  const noes = chat.veredicto.filter((v) => v === 'no').length;
+  $('#ficha-frase').textContent = noes
+    ? `Has dicho que no a ${noes} de ${chat.cosas.length}. Instagram no te conoce: te calcula.`
+    : 'Ha acertado, pero solo con lo que has hecho aquí unos minutos. Imagina con años de datos.';
+  $('#ficha-lista').innerHTML = chat.cosas.map(([, c], i) => `<li><span>${c}</span><b class="v-${chat.veredicto[i]}">${chat.veredicto[i] === 'si' ? 'sí' : 'no'}</b></li>`).join('');
+  opcionesChat.innerHTML = '';
   $('#ficha').hidden = false;
+  actualizarPasos();
 }
 
 function reiniciarChat() {
-  Object.assign(chat, { aprende: null, preguntas: 0, ocupado: false, terminado: false, perfil: {}, veredicto: {}, cosas: [] });
+  Object.assign(chat, { aprende: null, terminado: false, empezado: false, cosas: [], veredicto: [], hechas: new Set() });
   pistaDada = false;
-  ['#ficha', '#preguntar', '#sabe', '#algo-pregunta'].forEach((s) => { $(s).hidden = true; });
-  $('#conversacion').hidden = false;
-  $('#permiso').hidden = false;
-  $('#pregunta-grande').textContent = '';
-  $('#respuesta-grande').textContent = '';
-  $('#sabe-lista').innerHTML = '';
+  log.innerHTML = ''; opcionesChat.innerHTML = '';
+  $('#ficha').hidden = true;
 }
 
 // ---------- el cuaderno ----------
 function abrirCuaderno() {
   if (chat.terminado) { cuadernoVisto = true; actualizarPasos(); }
   const c = $('#cuaderno-contenido');
-  if (chat.aprende && chat.terminado) {
-    const items = Object.entries(chat.perfil).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
-      const ver = chat.veredicto[k];
-      const nota = ver === 'si' ? ' — dices que sí' : ver === 'no' ? ' — dices que no' : '';
-      return `<li class="${ver === 'no' ? 'tachado' : ''}">${k}: ${v}%${nota}</li>`;
-    }).join('');
-    const hechos = chat.cosas.map((x) => `<li>${x[2]}</li>`).join('');
-    c.innerHTML = `<h3>Apuntes sobre ti</h3><ul>${items}</ul><h3>De dónde lo saco</h3><ul>${hechos}</ul>`;
+  if (chat.cosas.length) {
+    c.innerHTML = '<h3>Apuntes sobre ti</h3><ul>' + chat.cosas.map(([prueba, conclusion], i) =>
+      `<li class="${chat.veredicto[i] === 'no' ? 'tachado' : ''}">${conclusion} <small>(${prueba})</small></li>`).join('') + '</ul>';
   } else if (chat.aprende === false) {
-    c.innerHTML = '<h3>Apuntes sobre ti</h3><p>Esta página está en blanco. No me dejaste apuntar.</p>';
+    c.innerHTML = '<h3>Apuntes sobre ti</h3><p>Esta página está en blanco. No me dejaste contarte nada.</p>';
   } else {
     c.innerHTML = '<h3>Apuntes sobre ti</h3><p>Todavía no hemos hablado. Ve a «Habla con Algo» y vuelve.</p>';
   }
   $('#cuaderno').hidden = false;
 }
 $('#cerrar-cuaderno').addEventListener('click', () => { $('#cuaderno').hidden = true; });
+$('#cuaderno').addEventListener('click', (e) => { if (e.target.id === 'cuaderno') $('#cuaderno').hidden = true; });
+// ESC: sale del juego o cierra el cuaderno
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('#cuaderno').hidden) { $('#cuaderno').hidden = true; return; }
+  if (!juego.hidden) { cerrarJuego(); despuesDeJugar(); }
+});
 
 // =============================================================
 // EMPEZAR

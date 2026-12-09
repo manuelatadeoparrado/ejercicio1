@@ -20,18 +20,18 @@ const ENTRADA = {
 const OBJETOS = [
   // --- modo algoritmo (img/habitacion-algoritmo.png) ---
   { modo: 'algoritmo', id: 'bolsas',   nombre: 'las bolsas',  x: 32, y: 62, algo: 'mis compras. bueno, las q me enseñaron' },
-  { modo: 'algoritmo', id: 'laminas',  nombre: 'las láminas', x: 31, y: 24, algo: 'casas bonitas. guardadas, no hechas' },
+  { modo: 'algoritmo', id: 'laminas',  nombre: 'las láminas', x: 31, y: 24, juego: 'maqueta', algo: 'casas bonitas. guardadas, no hechas' },
   { modo: 'algoritmo', id: 'nevera',   nombre: 'la nevera',   x: 17, y: 48, algo: 'recetas guardadas. no he cocinado ninguna' },
   { modo: 'algoritmo', id: 'tatuajes', nombre: 'el corcho',   x: 39, y: 51, algo: '300 ideas de tatuajes. cero tatuajes' },
   { modo: 'algoritmo', id: 'pesas',    nombre: 'las pesas',   x: 37, y: 86, algo: 'vi 40 reels de gym. cuenta como entrenar?' },
   { modo: 'algoritmo', id: 'altavoz',  nombre: 'la música',   x: 59, y: 40, algo: 'techno. me lo puso el feed y me quede' },
-  { modo: 'algoritmo', id: 'perchero', nombre: 'el perchero', x: 84, y: 42, algo: 'tonos tierra, lo q se lleva esta semana' },
-  { modo: 'algoritmo', id: 'maleta',   nombre: 'la maleta',   x: 76, y: 78, algo: 'viajes q he visto. no he ido a ninguno' },
+  { modo: 'algoritmo', id: 'perchero', nombre: 'el perchero', x: 84, y: 42, juego: 'compras', algo: 'tonos tierra, lo q se lleva esta semana' },
+  { modo: 'algoritmo', id: 'maleta',   nombre: 'la maleta',   x: 76, y: 78, juego: 'coche', algo: 'viajes q he visto. no he ido a ninguno' },
   { modo: 'algoritmo', id: 'cuaderno', nombre: 'el cuaderno', x: 52, y: 60, algo: '' },
   // --- modo real (img/habitacion-real.png) ---
   { modo: 'real', id: 'bmw',      nombre: 'el póster',     x: 62, y: 24, algo: 'esto no sale en mi feed. q es?' },
   { modo: 'real', id: 'lego',     nombre: 'el coche rosa', x: 46, y: 20, juego: 'coche',   algo: 'un coche rosa de lego? no tengo datos de esto' },
-  { modo: 'real', id: 'julio',    nombre: 'el perro',      x: 53, y: 66, juego: 'julio',   algo: 'un perro de verdad? nadie le da like y aqui esta' },
+  { modo: 'real', id: 'julio',    nombre: 'el perro',      x: 53, y: 66, algo: 'un perro de verdad. nunca le das like, asi q para mi no existe' },
   { modo: 'real', id: 'ropa',     nombre: 'la ropa',       x: 65, y: 53, juego: 'compras', algo: 'ropa sin etiqueta de precio. raro' },
   { modo: 'real', id: 'zapatos',  nombre: 'el zapatero',   x: 86, y: 56, algo: 'zapatillas usadas. no salen en ningun anuncio' },
   { modo: 'real', id: 'uni',      nombre: 'los planos',    x: 45, y: 36, juego: 'maqueta', algo: 'planos de verdad. esto lleva horas, no segundos' },

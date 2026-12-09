@@ -1,217 +1,122 @@
 // =============================================================
-// DATOS DE LA WEB
-// · algo: lo que contesta Algo (mis datos de Instagram, oct. 2026, y lo que se inventa a partir de ellos)
-// · yo:   lo que contesto yo de verdad (mi test de autoconocimiento, nov. 2026). "" = sin contestar
-// · gente: respuestas de la gente que me conoce (test de amigos, pendiente). Se añaden aquí.
-// · perfil: la etiqueta que Algo le pone al visitante por preguntar esto
-// · claves: palabras que llevan a este tema si el visitante escribe
+// TEXTOS Y DATOS DE LA WEB (V3)
+// Algo tiene personalidad propia: es el algoritmo, va de listo,
+// necesita likes y cree que lo sabe todo de ti.
+// Voz: minúsculas, q, pq, cn. Sin emojis. No habla de Manuela.
+// Nada de lo que hace el visitante se guarda ni se envía:
+// todo vive en la memoria de la pestaña y se borra al cerrarla.
 // =============================================================
 
-const TEMAS = {
-  viernes: {
-    pregunta: '¿qué haces un viernes a la 1?',
-    claves: ['viernes', 'la 1', 'una de la', 'madrugada', 'noche', 'finde', 'sabado', 'sábado'],
-    algo: 'tarde tía, a esa hora estoy cn el movil fijo',
-    yo: 'trabajando',
-    gente: [],
-    perfil: 'nocturno/a'
+// ---------- ENTRADA: Algo llega a su casa ----------
+const ENTRADA = {
+  frases: ['ey. soy algo', 'vivo aqui, entre likes y reels'],
+  toques: ['q pasa', 'elige una, anda', 'no me hagas cosquillas', 'tengo prisa, hay reels nuevos', 'cada click q haces lo apunto eh']
+};
+
+// ---------- LA HABITACIÓN ----------
+// x, y: dónde está cada cosa en su imagen (en %).
+// juego: si el objeto abre un juego (coche, julio, compras, maqueta).
+// extra: objetos dibujados encima de la imagen (no están en la foto).
+const OBJETOS = [
+  // --- modo algoritmo (img/habitacion-algoritmo.png) ---
+  { modo: 'algoritmo', id: 'poster',   nombre: 'el póster',   x: 73, y: 20, juego: 'coche',   extra: 'poster', algo: 'el coche mas likeado del mes. subete' },
+  { modo: 'algoritmo', id: 'pienso',   nombre: 'el anuncio',  x: 57, y: 72, juego: 'julio',   extra: 'pienso', algo: 'perros? yo solo tengo anuncios de pienso' },
+  { modo: 'algoritmo', id: 'bolsas',   nombre: 'las bolsas',  x: 32, y: 62, juego: 'compras', algo: 'mis compras. bueno, las q me enseñaron' },
+  { modo: 'algoritmo', id: 'laminas',  nombre: 'las láminas', x: 31, y: 24, juego: 'maqueta', algo: 'casas bonitas. guardadas, no hechas' },
+  { modo: 'algoritmo', id: 'nevera',   nombre: 'la nevera',   x: 17, y: 48, algo: 'recetas guardadas. no he cocinado ninguna' },
+  { modo: 'algoritmo', id: 'tatuajes', nombre: 'el corcho',   x: 39, y: 51, algo: '300 ideas de tatuajes. cero tatuajes' },
+  { modo: 'algoritmo', id: 'pesas',    nombre: 'las pesas',   x: 37, y: 86, algo: 'vi 40 reels de gym. cuenta como entrenar?' },
+  { modo: 'algoritmo', id: 'altavoz',  nombre: 'la música',   x: 59, y: 40, algo: 'techno. me lo puso el feed y me quede' },
+  { modo: 'algoritmo', id: 'perchero', nombre: 'el perchero', x: 84, y: 42, algo: 'tonos tierra, lo q se lleva esta semana' },
+  { modo: 'algoritmo', id: 'maleta',   nombre: 'la maleta',   x: 76, y: 78, algo: 'viajes q he visto. no he ido a ninguno' },
+  { modo: 'algoritmo', id: 'cuaderno', nombre: 'el cuaderno', x: 52, y: 60, algo: '' },
+  // --- modo real (img/habitacion-real.png) ---
+  { modo: 'real', id: 'bmw',      nombre: 'el póster',     x: 62, y: 24, juego: 'coche',   algo: 'esto no sale en mi feed. q es?' },
+  { modo: 'real', id: 'lego',     nombre: 'el coche rosa', x: 46, y: 20, juego: 'coche',   algo: 'un coche rosa de lego? no tengo datos de esto' },
+  { modo: 'real', id: 'julio',    nombre: 'el perro',      x: 53, y: 66, juego: 'julio',   algo: 'un perro de verdad? nadie le da like y aqui esta' },
+  { modo: 'real', id: 'ropa',     nombre: 'la ropa',       x: 65, y: 53, juego: 'compras', algo: 'ropa sin etiqueta de precio. raro' },
+  { modo: 'real', id: 'zapatos',  nombre: 'el zapatero',   x: 86, y: 56, juego: 'compras', algo: 'zapatillas usadas. no salen en ningun anuncio' },
+  { modo: 'real', id: 'uni',      nombre: 'los planos',    x: 45, y: 36, juego: 'maqueta', algo: 'planos de verdad. esto lleva horas, no segundos' },
+  { modo: 'real', id: 'movil',    nombre: 'el móvil',      x: 32, y: 64, algo: 'mi casa de verdad. la otra es esta' },
+  { modo: 'real', id: 'gorro',    nombre: 'el gorro',      x: 50, y: 80, algo: 'mi gorro! lo dejo por todas partes' },
+  { modo: 'real', id: 'bolsas2',  nombre: 'las bolsas',    x: 55, y: 55, algo: 'esto si lo acierto: bolsas de compras' },
+  { modo: 'real', id: 'cuaderno', nombre: 'el cuaderno',   x: 79, y: 46, algo: '' }
+];
+
+// Cómo se llama cada juego, qué dice Algo antes y el dato real del final.
+const JUEGOS = {
+  coche: {
+    titulo: 'conduce',
+    ayuda: { algoritmo: 'conduce con ← → o moviendo el ratón. esquiva lo que cae', real: 'conduce con ← → o moviendo el ratón. coge los gorritos' },
+    antes: { algoritmo: 'conduce tu. yo te voy tirando cosas interesantes', real: 'esto es barcelona sin filtro. conduce tu' },
+    dato: { texto: 'Para ordenar tu feed, una de las cosas que más mira Instagram es cuánto rato te quedas en cada post.', fuente: 'Instagram, «Instagram Ranking Explained»' }
   },
-  define: {
-    pregunta: '¿qué es lo que más te define?',
-    claves: ['define', 'definirias', 'definirías', 'como eres', 'cómo eres', 'quien eres', 'quién eres', 'personalidad'],
-    algo: 'el gym, obvio',
-    yo: 'no sé',
-    gente: [],
-    perfil: 'busca etiquetas'
+  julio: {
+    titulo: 'juega con el perro',
+    ayuda: { algoritmo: 'toca donde quieras tirar la pelota', real: 'toca donde quieras tirar la pelota' },
+    antes: { algoritmo: 'un perro? q va. toma, mejor esto', real: 'tirale la pelota. a ver q pasa' },
+    dato: { texto: 'Instagram usa «miles» de señales para decidir qué ves. Casi todas salen de lo que tú haces dentro de la app.', fuente: 'Instagram, «Instagram Ranking Explained»' }
   },
-  libre: {
-    pregunta: '¿qué harías un día libre?',
-    claves: ['dia libre', 'día libre', 'tiempo libre', 'planes', 'plan', 'hobby'],
-    algo: 'festival, sin dudarlo',
-    yo: 'todas: playa, festival, gym o quedarme en casa',
-    gente: [],
-    perfil: 'busca planes'
+  compras: {
+    titulo: 'vístete',
+    ayuda: { algoritmo: 'toca la ropa para ponérsela a algo', real: 'toca la ropa para ponérsela a algo' },
+    antes: { algoritmo: 'te visto yo, q se lo q te pega', real: 'ponme lo q quieras. aqui no hay precios' },
+    dato: { texto: 'En 2025, 196.175 de los 200.966 millones de dólares que ingresó Meta, la dueña de Instagram, salieron de la publicidad: el 97,6 %.', fuente: 'Meta, resultados del año 2025' }
   },
-  comprar: {
-    pregunta: '¿te gusta comprar?',
-    claves: ['comprar', 'compras', 'ropa', 'tienda', 'moda', 'vintage', 'dinero'],
-    algo: 'me flipa, instagram dice q soy compradora activa',
-    yo: 'sí. ropa, bastante',
-    gente: [],
-    perfil: 'comprador/a compulsivo/a'
-  },
-  planear: {
-    pregunta: '¿planeas o improvisas?',
-    claves: ['planea', 'planear', 'improvis', 'organiza'],
-    algo: 'lo planeo todo, por eso guardo tantas cosas pa luego',
-    yo: 'improviso',
-    gente: [],
-    perfil: 'controlador/a'
-  },
-  conoces: {
-    pregunta: '¿te conoces bien?',
-    claves: ['conoces', 'conocerte', 'te conoces', 'sabes quien', 'sabes quién'],
-    algo: 'perfectamente, 2.244 likes no mienten',
-    yo: 'a ratos',
-    gente: [],
-    perfil: 'filósofo/a'
-  },
-  movil: {
-    pregunta: '¿cuánto rato estás con el móvil?',
-    claves: ['movil', 'móvil', 'horas', 'pantalla', 'scroll', 'reels'],
-    algo: 'un monton, sobre todo de 10 a 11 de la noche',
-    yo: '4 h 30 de media',
-    gente: [],
-    perfil: 'adicto/a al scroll'
-  },
-  techno: {
-    pregunta: '¿te gusta el techno?',
-    claves: ['techno', 'musica', 'música', 'festival', 'fiesta', 'salir'],
-    algo: 'techno y festivales, ahi estoy',
-    yo: 'sí',
-    gente: [],
-    perfil: 'fiestero/a'
-  },
-  perros: {
-    pregunta: '¿te gustan los perros?',
-    claves: ['perro', 'perros', 'mascota', 'animal', 'animales', 'julio', 'gato'],
-    algo: 'nono, los perros no me van, casi nunca les doy like',
-    yo: 'sí. tengo un jack russell, se llama julio',
-    gente: [],
-    perfil: 'amante de los animales'
-  },
-  coches: {
-    pregunta: '¿te gustan los coches?',
-    claves: ['coche', 'coches', 'moto', 'motos', 'bmw', 'miata', 'conducir', 'carnet'],
-    algo: 'nah, apenas les doy like',
-    yo: 'sí. coches y motos',
-    gente: [],
-    perfil: 'quemado/a de gasolina'
-  },
-  fias: {
-    pregunta: '¿te fías de Instagram?',
-    claves: ['fias', 'fías', 'confias', 'confías', 'instagram', 'algoritmo'],
-    algo: 'claro, me conoce mejor q nadie',
-    yo: 'no',
-    gente: [],
-    perfil: 'desconfiado/a'
-  },
-  timida: {
-    pregunta: '¿eres tímida?',
-    claves: ['timida', 'tímida', 'vergüenza', 'verguenza', 'cortada'],
-    algo: 'q va, me paso el dia likeando memes',
-    yo: 'depende',
-    gente: [],
-    perfil: 'cotilla'
-  },
-  misma: {
-    pregunta: '¿eres igual en persona que por mensaje?',
-    claves: ['en persona', 'mensaje', 'whatsapp', 'misma'],
-    algo: 'igualita',
-    yo: 'depende',
-    gente: [],
-    perfil: 'busca la verdad'
-  },
-  sube: {
-    pregunta: '¿subes mucho a Instagram?',
-    claves: ['subes', 'publicas', 'posts', 'publicaciones', 'stories'],
-    algo: 'poco, 9 publicaciones en un año. pero miro todo',
-    yo: 'no',
-    gente: [],
-    perfil: 'mirón/a'
-  },
-  ambiciosa: {
-    pregunta: '¿eres ambiciosa?',
-    claves: ['ambiciosa', 'ambicion', 'ambición', 'futuro', 'metas'],
-    algo: 'si, gym todos los dias',
-    yo: 'sí',
-    gente: [],
-    perfil: 'ambicioso/a'
-  },
-  hablas: {
-    pregunta: '¿hablas como Manuela?',
-    claves: ['hablas como', 'habla como', 'te pareces', 'se parece', 'eres ella', 'eres manuela'],
-    algo: 'q va, hablo igualito q ella',
-    yo: 'no se parece',
-    gente: [],
-    perfil: 'escéptico/a'
-  },
-  hola: {
-    pregunta: null,
-    claves: ['hola', 'buenas', 'holi', 'que tal', 'qué tal'],
-    algo: 'holaa q tal',
-    yo: '',
-    gente: [],
-    perfil: 'educado/a'
+  maqueta: {
+    titulo: 'haz la maqueta',
+    ayuda: { algoritmo: 'toca o pulsa espacio para soltar cada pieza', real: 'toca o pulsa espacio para soltar cada pieza' },
+    antes: { algoritmo: 'construye. yo te aviso de cosas importantes', real: 'construye tranqui. nadie te mira' },
+    dato: { texto: 'En los reels, Instagram intenta adivinar si lo verás hasta el final, si le darás like o si lo compartirás.', fuente: 'Instagram, «Instagram Ranking Explained»' }
   }
 };
 
-// Cuando Algo no sabe de qué le hablas, nunca dice "no lo sé": se lo inventa con mis datos.
-const INVENTOS = [
-  'mmm por lo q veo en mi feed diria q si, sobre todo de noche',
-  'eso tiene q ver cn el gym seguro',
-  'lo vi en un reel, me suena muchisimo',
-  'como en barcelona, pero en festival',
-  'tengo un gato, creo'
-];
+// ---------- LO QUE TE TAPA EN MODO ALGORITMO (Instagram en general) ----------
+const RUIDO = {
+  cuentas: ['@reels.virales', '@moda.ahora', '@barcelona.secret', '@gymmotivation', '@memes.diarios', '@ofertas.top', '@viajes.baratos', '@techno.bcn', '@perros.graciosos', '@coches.de.lujo'],
+  posts: ['10 trucos q nadie te cuenta', 'no vas a creer lo q pasa al final', 'pov: es lunes', 'esto se ha hecho viral', 'si te sale esto es una señal', 'outfit de hoy', 'la playa mas bonita de europa', 'rutina de 5 minutos', 'el sitio de moda en bcn', 'guarda esto para luego'],
+  comentarios: ['jajajaja q fuerte', 'link en bio', 'sigueme y te sigo', 'esto es tan yo', 'parte 2 porfa', 'quien mas lo ve en 2026', 'etiqueta a alguien', 'primeroo', 'no puedo parar de verlo', 'cuanto cuesta?'],
+  anuncios: ['-40% solo hoy', 'últimas unidades', 'envío gratis 24 h', 'te va a encantar', 'la gente como tú compra esto', 'oferta flash: 00:59'],
+  avisos: ['a @alguien le ha gustado tu foto', 'tienes 3 mensajes nuevos', '@reels.virales ha subido un reel', 'no te pierdas este directo', 'hace 2 días que no publicas', 'mira lo que te has perdido']
+};
 
-// =============================================================
-// LAS DOS HABITACIONES
-// Modo algoritmo: la habitación que se imagina Instagram. Algo la enseña muy seguro.
-// Modo real: mi habitación de verdad. Algo no entiende nada y sale lo que digo yo.
-// x, y: dónde está cada cosa en su imagen (en %)
-// =============================================================
-const OBJETOS = [
-  // --- modo algoritmo (img/habitacion-algoritmo.png) ---
-  { modo: 'algoritmo', id: 'nevera',   nombre: 'la nevera',   x: 17, y: 48, algo: 'recetas guardadas y corazoncitos, muy yo' },
-  { modo: 'algoritmo', id: 'laminas',  nombre: 'las láminas', x: 31, y: 24, algo: 'guardo casas bonitas todo el rato, me flipa la arquitectura' },
-  { modo: 'algoritmo', id: 'tatuajes', nombre: 'el corcho',   x: 39, y: 51, algo: 'tatuajes, tengo un monton de ideas guardadas' },
-  { modo: 'algoritmo', id: 'bolsas',   nombre: 'las bolsas',  x: 32, y: 62, algo: 'compradora activa, lo dice instagram' },
-  { modo: 'algoritmo', id: 'pesas',    nombre: 'las pesas',   x: 37, y: 86, algo: 'el gym es lo q mas me define' },
-  { modo: 'algoritmo', id: 'altavoz',  nombre: 'la música',   x: 59, y: 40, algo: 'techno y solo techno' },
-  { modo: 'algoritmo', id: 'cuaderno', nombre: 'el cuaderno', x: 52, y: 60, algo: 'mi cuaderno de apuntes' },
-  { modo: 'algoritmo', id: 'perchero', nombre: 'el perchero', x: 84, y: 42, algo: 'ropa vintage en tonos tierra, mi rollo' },
-  { modo: 'algoritmo', id: 'maleta',   nombre: 'la maleta',   x: 76, y: 78, algo: 'viajera frecuente, la maleta siempre lista' },
-  // --- modo real (img/habitacion-real.png, hecha con Gemini a partir de fotos de mi cuarto) ---
-  { modo: 'real', id: 'julio',    nombre: 'Julio',             x: 53, y: 66, algo: '¿un perro? q va, si nunca les doy like', yo: 'es julio, mi jack russell' },
-  { modo: 'real', id: 'coches',   nombre: 'el póster',         x: 62, y: 24, algo: 'coches? eso no es mio, apenas les doy like', yo: 'me gustan los coches y las motos' },
-  { modo: 'real', id: 'lego',     nombre: 'el coche rosa',     x: 46, y: 20, algo: 'un juguete? ni idea de q es', yo: 'mi lego del coche de suki, de fast and furious' },
-  { modo: 'real', id: 'movil',    nombre: 'el móvil',          x: 32, y: 64, algo: 'el movil es mi casa', yo: '4 h 30 al día de media' },
-  { modo: 'real', id: 'ropa',     nombre: 'la ropa',           x: 65, y: 53, algo: 'esto no es vintage ni tonos tierra…', yo: 'mi abrigo negro de plumas con pelo en la capucha. y sí, soy un poco desordenada' },
-  { modo: 'real', id: 'bolsa',    nombre: 'la bolsa',          x: 72, y: 78, algo: '¿y mi maleta con pegatinas? soy viajera frecuente', yo: 'uso una bolsa de deporte, tipo eastpak' },
-  { modo: 'real', id: 'gorro',    nombre: 'el gorro',          x: 50, y: 80, algo: 'mi gorro!', yo: 'el gorro lima es mío de verdad. por eso lo lleva Algo' },
-  { modo: 'real', id: 'bolsas2',  nombre: 'las bolsas',        x: 55, y: 55, algo: 'compradora activa, lo ves?', yo: 'sí, esto lo acierta' },
-  { modo: 'real', id: 'uni',      nombre: 'los papeles',       x: 45, y: 36, algo: 'recetas guardadas, seguro', yo: 'trabajos de la uni. ahí acumulo cosas' },
-  { modo: 'real', id: 'cuaderno', nombre: 'el cuaderno',       x: 79, y: 46, algo: 'mi cuaderno de apuntes' }
-];
+// ---------- EL ARMARIO (juego de vestirse) ----------
+// zona: dónde va en algo · precio: solo se ve en modo algoritmo
+const ROPA = {
+  real: [
+    { id: 'abrigo',   nombre: 'abrigo negro',  zona: 'arriba', color: '#2A2420' },
+    { id: 'sudadera', nombre: 'sudadera roja', zona: 'arriba', color: '#C23B2E' },
+    { id: 'vaqueros', nombre: 'vaqueros',      zona: 'abajo',  color: '#4F6E9A' },
+    { id: 'chandal',  nombre: 'chándal',       zona: 'abajo',  color: '#8D8D8D' },
+    { id: 'gorro',    nombre: 'gorro lima',    zona: 'cabeza', color: '#C6E35A' },
+    { id: 'gorra',    nombre: 'gorra',         zona: 'cabeza', color: '#3B2418' },
+    { id: 'bambas',   nombre: 'bambas',        zona: 'pies',   color: '#F4F4F4' },
+    { id: 'botas',    nombre: 'botas',         zona: 'pies',   color: '#5B3A26' }
+  ],
+  algoritmo: [
+    { id: 'sobre',    nombre: 'sobrecamisa beige', zona: 'arriba', color: '#D8C4AC', precio: 49.99 },
+    { id: 'jersey',   nombre: 'jersey oversize',   zona: 'arriba', color: '#B0704A', precio: 39.99 },
+    { id: 'cargo',    nombre: 'pantalón cargo',    zona: 'abajo',  color: '#8A7B62', precio: 35.99 },
+    { id: 'falda',    nombre: 'falda midi',        zona: 'abajo',  color: '#C9A27E', precio: 29.99 },
+    { id: 'gorroT',   nombre: 'gorro tendencia',   zona: 'cabeza', color: '#E2D3BF', precio: 19.99 },
+    { id: 'gafas',    nombre: 'gafas virales',     zona: 'cabeza', color: '#3B2418', precio: 24.99 },
+    { id: 'bambasT',  nombre: 'bambas edición limitada', zona: 'pies', color: '#F6EEE4', precio: 129.99 },
+    { id: 'botasT',   nombre: 'botas de la influencer',  zona: 'pies', color: '#6E4A33', precio: 89.99 }
+  ]
+};
 
-// El feed del móvil de la entrada (temas que más likeo, de mis datos)
-const FEED = [
-  { tema: 'gym', color: 'lima', likes: '2.1k' },
-  { tema: 'techno', color: 'marron', likes: '980' },
-  { tema: 'arquitectura', color: 'beige', likes: '3.4k' },
-  { tema: 'memes', color: 'crema', likes: '12k' },
-  { tema: 'tatuajes', color: 'caramelo', likes: '640' },
-  { tema: 'barcelona', color: 'lima', likes: '1.8k' },
-  { tema: 'vintage', color: 'beige', likes: '720' },
-  { tema: 'recetas', color: 'crema', likes: '5.6k' },
-  { tema: 'festivales', color: 'marron', likes: '4.2k' },
-  { tema: 'graffiti', color: 'caramelo', likes: '310' }
-];
+// Calles del Eixample para el juego del coche (modo real)
+const CALLES = ['c/ aragó', 'c/ consell de cent', 'c/ diputació', 'gran via', 'c/ mallorca', 'c/ provença', 'c/ rosselló', 'c/ valència', 'c/ còrsega'];
 
-// =============================================================
-// EL TEST SOBRE TI (cuando Algo se satura, te pregunta a ti)
-// Cada respuesta le da a Algo una etiqueta sobre ti… y él exagera.
-// =============================================================
-const TEST = [
-  { pregunta: '¿a qué hora miras más el móvil?', opciones: [
-    ['por la mañana', 'madrugador/a'], ['por la tarde', 'de siesta y scroll'], ['por la noche', 'nocturno/a'], ['todo el día', 'adicto/a al scroll'] ] },
-  { pregunta: '¿qué te sale más en el feed?', opciones: [
-    ['memes', 'busca memes'], ['moda', 'comprador/a compulsivo/a'], ['deporte', 'obsesionado/a con el gym'], ['viajes', 'viajero/a frecuente'] ] },
-  { pregunta: '¿perros o gatos?', opciones: [
-    ['perros', 'amante de los perros'], ['gatos', 'de gatos'], ['los dos', 'amante de los animales'], ['ninguno', 'no le gustan los animales'] ] },
-  { pregunta: '¿has comprado algo por un anuncio de Instagram?', opciones: [
-    ['sí', 'compra por impulso'], ['no', 'resistente a los anuncios'], ['no me acuerdo', 'compra sin darse cuenta'] ] },
-  { pregunta: '¿te fías de lo que te sale en Instagram?', opciones: [
-    ['sí', 'confiado/a'], ['no', 'desconfiado/a'], ['a veces', 'indeciso/a'] ] }
-];
+// ---------- HABLA CON ALGO ----------
+// Preguntas rápidas: todas son sobre ti (el visitante), no sobre nadie más.
+const RAPIDAS = ['¿qué sabes de mí?', '¿qué me gusta?', '¿quién soy?', '¿por qué me enseñas lo que me enseñas?', '¿qué haces con lo que sabes?', '¿me conoces?'];
+
+// La pregunta que Algo te hace a ti (después de la primera respuesta)
+const PREGUNTA_ALGO = {
+  texto: 'y tu q? te fias de lo q te sale en instagram?',
+  opciones: [['sí', 'confiado/a'], ['no', 'desconfiado/a'], ['a veces', 'indeciso/a']]
+};
+
+// Frases para cuando se rompe (3.ª pregunta)
+const ROTO = ['espera espera', 'q tengo demasiados datos', 'te gusta te gusta te gusta', 'cargando quien eres…', 'vale. ya se quien eres'];

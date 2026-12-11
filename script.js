@@ -15,16 +15,18 @@ const euros = (n) => n.toFixed(2).replace('.', ',') + ' €';
 
 // ---------- poses de Algo (img/pose-N.png) ----------
 const POSE = { quieto: 1, saluda: 2, habla: 3, anda: 4, anda2: 5, empuja: 6, salta: 7, sentado: 8, piensa: 9, rie: 10, sorpresa: 11, saturado: 12, movil: 13, corre: 14, lado: 15, baila: 16, brinco: 17, sentadoSaluda: 18, duerme: 19, senala: 20, tapaOjos: 21, espalda: 22, ladoIzq: 23 };
-Object.values(POSE).forEach((n) => { const i = new Image(); i.src = `img/pose-${n}.png`; });
+// las poses 14-23 están en la raíz del repo, las demás en img/
+const rutaPose = (n) => (n >= 14 ? '' : 'img/') + `pose-${n}.png`;
+Object.values(POSE).forEach((n) => { const i = new Image(); i.src = rutaPose(n); });
 function pose(img, nombre) {
   // Algo en alta calidad: solo cambia la cara (ríe o normal); el movimiento lo hace el CSS
   if (img.closest('.cuerpo-hd')) {
     img.dataset.fija = ['rie', 'baila', 'brinco'].includes(nombre) ? 'rie' : 'base';
-    img.src = `img/algo-${img.dataset.fija}.png`;
+    img.src = `algo-${img.dataset.fija}.png`;
     return;
   }
   const n = POSE[nombre] || 1;
-  img.src = `img/pose-${n}.png`;
+  img.src = rutaPose(n);
   const cuerpo = img.closest('.cuerpo');
   if (cuerpo) { cuerpo.dataset.pose = n; cuerpo.style.setProperty('--forma', `url(img/pose-${n}.png)`); }
 }
@@ -32,9 +34,9 @@ function pose(img, nombre) {
 // ---------- Algo habla: mueve la boca un rato ----------
 function hablarImg(img, ms) {
   clearInterval(img._boca);
-  const fija = () => `img/algo-${img.dataset.fija || 'base'}.png`;
+  const fija = () => `algo-${img.dataset.fija || 'base'}.png`;
   let abierta = false;
-  img._boca = setInterval(() => { abierta = !abierta && Math.random() > 0.2; img.src = abierta ? 'img/algo-habla.png' : fija(); }, 130);
+  img._boca = setInterval(() => { abierta = !abierta && Math.random() > 0.2; img.src = abierta ? 'algo-habla.png' : fija(); }, 130);
   setTimeout(() => { clearInterval(img._boca); img.src = fija(); }, ms);
 }
 // parpadeo de todos los Algo en alta calidad
@@ -42,8 +44,8 @@ function hablarImg(img, ms) {
   setTimeout(() => {
     document.querySelectorAll('.cuerpo-hd img').forEach((img) => {
       if (img.src.includes('algo-base') && Math.random() > 0.4) {
-        img.src = 'img/algo-parpadea.png';
-        setTimeout(() => { if (img.src.includes('parpadea')) img.src = 'img/algo-base.png'; }, 130);
+        img.src = 'algo-parpadea.png';
+        setTimeout(() => { if (img.src.includes('parpadea')) img.src = 'algo-base.png'; }, 130);
       }
     });
     parpadeoHD();
@@ -400,18 +402,18 @@ function despuesDeJugar() {
 const chat = { aprende: null, terminado: false, empezado: false, cosas: [], veredicto: [], hechas: new Set() };
 const algoImg = $('#algo-hablar');
 // Algo en el chat: 4 fotos iguales en las que solo cambia la cara (base, habla, parpadea, rie)
-['base', 'habla', 'parpadea', 'rie'].forEach((n) => { const i = new Image(); i.src = `img/algo-${n}.png`; });
+['base', 'habla', 'parpadea', 'rie'].forEach((n) => { const i = new Image(); i.src = `algo-${n}.png`; });
 let caraFija = 'base', boca = 0;
-function cara(n) { caraFija = n === 'rie' || n === 'baila' ? 'rie' : 'base'; algoImg.src = `img/algo-${caraFija}.png`; }
+function cara(n) { caraFija = n === 'rie' || n === 'baila' ? 'rie' : 'base'; algoImg.src = `algo-${caraFija}.png`; }
 function moverBoca(ms) {
   clearInterval(boca);
   let abierta = false;
-  boca = setInterval(() => { abierta = !abierta && Math.random() > 0.2; algoImg.src = `img/algo-${abierta ? 'habla' : caraFija}.png`; }, 130);
-  setTimeout(() => { clearInterval(boca); algoImg.src = `img/algo-${caraFija}.png`; }, ms);
+  boca = setInterval(() => { abierta = !abierta && Math.random() > 0.2; algoImg.src = `algo-${abierta ? 'habla' : caraFija}.png`; }, 130);
+  setTimeout(() => { clearInterval(boca); algoImg.src = `algo-${caraFija}.png`; }, ms);
 }
 (function parpadeo() {
   setTimeout(() => {
-    if (caraFija === 'base' && algoImg.src.includes('algo-base')) { algoImg.src = 'img/algo-parpadea.png'; setTimeout(() => { if (algoImg.src.includes('parpadea')) algoImg.src = `img/algo-${caraFija}.png`; }, 130); }
+    if (caraFija === 'base' && algoImg.src.includes('algo-base')) { algoImg.src = 'algo-parpadea.png'; setTimeout(() => { if (algoImg.src.includes('parpadea')) algoImg.src = `algo-${caraFija}.png`; }, 130); }
     parpadeo();
   }, 2500 + Math.random() * 3000);
 })();

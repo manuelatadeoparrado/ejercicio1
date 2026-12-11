@@ -692,7 +692,7 @@ Juegos.maqueta = function (ctx) {
   empezar();
 
   function soltar() {
-    if (acabado || !movil) return;
+    if (acabado || !movil || bloqueado) return;
     const ult = pila[pila.length - 1];
     const izq = Math.max(movil.x, ult.x), der = Math.min(movil.x + movil.w, ult.x + ult.w);
     const solape = der - izq;
@@ -719,7 +719,30 @@ Juegos.maqueta = function (ctx) {
   ctx.zona.addEventListener('pointerdown', soltar);
 
   let int = 0;
-  if (!real) int = setInterval(() => { ruido.soltar(azarJ(['aviso', 'aviso', 'com', 'post', 'reel'])); r.avisos++; prisa = 0.8; }, 1500);
+  // modo instagram: un anuncio grande se pone encima de la maqueta y no te deja jugar hasta que lo saltas
+  let bloqueado = false;
+  function anuncioEncima() {
+    if (acabado || bloqueado) return;
+    bloqueado = true; r.avisos++;
+    const d = document.createElement('div');
+    d.className = 'ig ig-ad bloqueo';
+    let falta = 3;
+    d.innerHTML = `<div class="ig-cab">${azarJ(RUIDO.cuentas)}</div><div class="ig-foto" style="background:${azarJ(['#C6E35A', '#D8C4AC', '#E9B8A0', '#F6EEE4'])}">${azarJ(RUIDO.anuncios)}</div><span class="ig-comprar">Comprar</span><button type="button" class="saltar-ad" disabled>puedes saltarlo en ${falta}</button>`;
+    ctx.capa.appendChild(d);
+    const boton = d.querySelector('.saltar-ad');
+    const reloj = setInterval(() => {
+      falta--;
+      if (falta > 0) boton.textContent = `puedes saltarlo en ${falta}`;
+      else { clearInterval(reloj); boton.disabled = false; boton.textContent = 'saltar anuncio ›'; }
+    }, 1000);
+    d.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (e.target === boton && !boton.disabled) { d.remove(); bloqueado = false; r.cerrados++; }
+      else if (e.target !== boton) { r.tocados++; ruido.corazon(e.clientX, e.clientY); }
+    });
+  }
+  if (!real) int = setInterval(() => { anuncioEncima(); if (Math.random() < 0.5) ruido.soltar('aviso'); }, 4200);
+  if (!real) setTimeout(anuncioEncima, 1500);
 
   let raf, antes = performance.now();
   function bucle(ahora) {

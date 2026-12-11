@@ -190,6 +190,9 @@ Juegos.coche = function (ctx) {
     tramos.push(s);
   }
   const N = tramos.length;
+  // modo real: una meta al final del recorrido
+  const META = 620;
+  if (real) tramos[META].cosas.push({ tipo: 'meta', x: 0 });
   const objs = []; // cosas en la carretera: gorros, conos, y lo de instagram que cae
   let pos = 0, vel = 0, jx = 0, giro = 0, dir = 0, objetivo = null, t = 0, frenazo = 0, golpe = 0, proximo = 1, proximoCristal = 2;
   const VMAX = real ? 9000 : 8000;
@@ -251,6 +254,16 @@ Juegos.coche = function (ctx) {
       g.fillStyle = '#6E5440'; g.fillRect(x - h * 0.03, y - h * 0.55, h * 0.06, h * 0.55);
       g.fillStyle = real ? '#9DBA3A' : '#A39C8C';
       g.beginPath(); g.arc(x, y - h * 0.72, h * 0.28, 0, 7); g.arc(x - h * 0.18, y - h * 0.6, h * 0.2, 0, 7); g.arc(x + h * 0.18, y - h * 0.6, h * 0.2, 0, 7); g.fill();
+    } else if (o.tipo === 'meta') {
+      const h = 1.1 * ANCHO * s, w = p.w * 1.2;
+      g.fillStyle = '#3B2418'; g.fillRect(x - w, y - h, Math.max(3, w * 0.04), h); g.fillRect(x + w - Math.max(3, w * 0.04), y - h, Math.max(3, w * 0.04), h);
+      // pancarta de cuadraditos blancos y negros
+      const cols = 16, filas = 3, cw = (w * 2) / cols, ch = (h * 0.24) / filas;
+      for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+        g.fillStyle = (f + c) % 2 ? '#111111' : '#FFFFFF';
+        g.fillRect(x - w + c * cw, y - h + f * ch, cw + 0.5, ch + 0.5);
+      }
+      g.strokeStyle = '#111111'; g.lineWidth = Math.max(1, w * 0.01); g.strokeRect(x - w, y - h, w * 2, h * 0.24);
     } else if (o.tipo === 'calle') {
       const h = 0.7 * ANCHO * s;
       g.fillStyle = '#555'; g.fillRect(x - 2, y - h, 4, h);
@@ -310,6 +323,7 @@ Juegos.coche = function (ctx) {
     else giro += ((dir || 0) - giro) * Math.min(1, dt * 8);
     jx += giro * dt * 2.2 * fv;
     jx -= base.curva * fv * fv * dt * 0.55;
+    if (real && !r.meta && pos + JUG_Z >= META * SEG) { r.meta = true; ctx.decir('meta!'); setTimeout(() => ctx.terminar(), 700); }
     if (Math.abs(jx) > 1) { jx = Math.sign(jx) * 1; vel *= 0.97; }
     // cosas
     proximo -= dt;
@@ -383,6 +397,16 @@ Juegos.coche = function (ctx) {
         trapecio(p1.x + p1.w / 3, p1.y, p1.w * 0.02, p2.x + p2.w / 3, p2.y, p2.w * 0.02, '#F4F1EA');
       }
       if ((inicio + n) % 60 === 0) trapecio(p1.x, p1.y, p1.w, p2.x, p2.y, p2.w, '#F4F1EA');
+      if (real && (inicio + n) % N === META) {
+        // línea de meta a cuadros
+        const ym = (p1.y + p2.y) / 2, xm = (p1.x + p2.x) / 2, wm = (p1.w + p2.w) / 2;
+        for (let fila = 0; fila < 2; fila++) for (let c = 0; c < 16; c++) {
+          const f1 = -1 + c / 8, f2 = f1 + 0.125;
+          const [ax, ay, aw, bx, by, bw] = fila ? [xm, ym, wm, p2.x, p2.y, p2.w] : [p1.x, p1.y, p1.w, xm, ym, wm];
+          g.fillStyle = (c + fila) % 2 ? '#111111' : '#FFFFFF';
+          g.beginPath(); g.moveTo(ax + f1 * aw, ay); g.lineTo(bx + f1 * bw, by); g.lineTo(bx + f2 * bw, by); g.lineTo(ax + f2 * aw, ay); g.fill();
+        }
+      }
       maxy = p2.y;
     }
     // edificios, árboles y cosas, de lejos a cerca
@@ -417,13 +441,17 @@ Juegos.coche = function (ctx) {
     // marcador
     g.fillStyle = real ? '#3B2418' : '#F6EEE4'; g.font = '900 22px Anybody, sans-serif'; g.textAlign = 'left';
     g.fillText(`${Math.round(vel / 160)} km/h`, 20, H - 18);
-    if (real) { g.textAlign = 'right'; g.fillText(`${r.gorros} gorritos`, W - 20, H - 18); }
+    if (real) {
+      g.textAlign = 'right'; g.fillText(`${r.gorros} gorritos`, W - 20, H - 18);
+      const falta = Math.max(0, Math.round((META * SEG - pos - JUG_Z) / 200));
+      g.textAlign = 'center'; g.fillText(r.meta ? 'meta!' : `meta a ${falta} m`, W / 2, 30);
+    }
   }
   raf = requestAnimationFrame(bucle);
 
   ctx.alAcabar(() => {
     if (real) return {
-      frase: `${r.gorros} gorritos por el eixample. sin nada encima`,
+      frase: r.meta ? `has llegado a la meta con ${r.gorros} gorritos` : `casi llegas a la meta. ${r.gorros} gorritos`,
       cifras: `${r.choques} conos · 0 anuncios · 0 datos sobre ti`,
       huella: r
     };
@@ -699,8 +727,9 @@ Juegos.maqueta = function (ctx) {
     if (solape <= 4) {
       cayendo.push({ ...movil, vy: 0 });
       movil = null;
-      ctx.decir(real ? 'se cae. pasa, vuelve a empezar' : 'se ha caido. pq mirabas el movil');
-      setTimeout(() => { if (!acabado) { camara = 0; empezar(); } }, 900);
+      r.caida = true;
+      ctx.decir(real ? 'se ha caido' : 'se ha caido. pq mirabas el movil');
+      setTimeout(() => ctx.terminar(), 1200);
       return;
     }
     if (movil.x < izq) cayendo.push({ x: movil.x, y: movil.y, w: izq - movil.x, c: movil.c, vy: 0 });
@@ -765,7 +794,19 @@ Juegos.maqueta = function (ctx) {
     if (!real) ruido.lluvia(Math.min(0.4, t / 40));
 
     g.clearRect(0, 0, W, H);
-    g.fillStyle = real ? '#FFFFFF' : '#FFFDF9'; g.fillRect(0, 0, W, H);
+    if (real) {
+      // cielo tranquilo con nubes que pasan despacio
+      const cielo = g.createLinearGradient(0, 0, 0, H);
+      cielo.addColorStop(0, '#BFDDEB'); cielo.addColorStop(1, '#FFF4E8');
+      g.fillStyle = cielo; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,.9)';
+      [[0.1, 0.18, 1], [0.55, 0.1, 1.4], [0.35, 0.38, 0.8], [0.8, 0.3, 1.1], [0.05, 0.55, 0.9]].forEach(([fx, fy, e], i) => {
+        const x = ((fx * W + t * (8 + i * 3)) % (W + 300)) - 150;
+        const y = fy * H + camara * 0.3;
+        const r = 26 * e;
+        g.beginPath(); g.arc(x, y, r, 0, 7); g.arc(x + r * 1.1, y - r * 0.4, r * 1.2, 0, 7); g.arc(x + r * 2.2, y, r * 0.9, 0, 7); g.rect(x, y, r * 2.2, r * 0.9); g.fill();
+      });
+    } else { g.fillStyle = '#FFFDF9'; g.fillRect(0, 0, W, H); }
     // mesa de trabajo
     g.fillStyle = '#E6D2B5'; g.fillRect(0, H * 0.8 + camara, W, H);
     g.save(); g.translate(0, camara);
@@ -788,7 +829,7 @@ Juegos.maqueta = function (ctx) {
 
   ctx.alAcabar(() => {
     acabado = true;
-    if (real) return { frase: `${r.pisos} pisos. a tu ritmo`, cifras: `${r.pisos} pisos · 0 avisos · nadie mirando`, huella: r };
+    if (real) return { frase: r.caida ? `se cayo en el piso ${r.pisos + 1}. pero lo has hecho tu` : `${r.pisos} pisos. a tu ritmo`, cifras: `${r.pisos} pisos · 0 avisos · nadie mirando`, huella: r };
     return {
       frase: `${r.pisos} pisos y ${r.avisos} avisos. q importante era todo, no?`,
       cifras: `has tocado ${r.tocados} avisos · has cerrado ${r.cerrados}`,

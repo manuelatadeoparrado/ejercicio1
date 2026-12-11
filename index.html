@@ -8,21 +8,38 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=25">
 </head>
 <body data-escena="entrada">
 
   <header class="barra">
-    <ol class="pasos" id="pasos">
-      <li data-paso="1"><a href="#habitacion" data-ir="habitacion"><b>1</b>Juega en su casa <i id="contador">0/3</i></a></li>
-      <li data-paso="2"><a href="#hablar" data-ir="hablar"><b>2</b>Habla con Algo</a></li>
-      <li data-paso="3"><a href="#habitacion" data-ir="habitacion"><b>3</b>Encuentra su cuaderno</a></li>
-    </ol>
-    <nav>
-      <a href="memoria.html">La investigación</a>
-      <a href="https://github.com/manuelatadeoparrado/ejercicio1" target="_blank" rel="noopener">El proceso ↗</a>
-    </nav>
+    <a class="marca" href="#entrada" data-ir="entrada"><b>¿Qué sabe Algo de ti?</b><span id="donde">entrada</span></a>
+    <button class="interruptor" id="interruptor" type="button" aria-pressed="false">
+      <span class="interruptor-algoritmo">como lo ve instagram</span>
+      <span class="interruptor-bola"></span>
+      <span class="interruptor-real">de verdad</span>
+    </button>
   </header>
+
+  <footer class="pie-nav">
+    <ol class="pasos" id="pasos">
+      <li data-paso="1"><a href="#habitacion" data-ir="habitacion"><b>1</b>Busca en su casa <i id="contador">0/5</i></a></li>
+      <li data-paso="2"><a href="#peluche" data-ir="peluche"><b>2</b>Viste a tu peluche</a></li>
+      <li data-paso="3"><a href="#hablar" data-ir="hablar"><b>3</b>Habla con Algo</a></li>
+    </ol>
+    <button class="contexto-btn" id="contexto-abrir" type="button">¿de qué va esto?</button>
+  </footer>
+
+  <div class="contexto" id="contexto" hidden role="dialog" aria-modal="true" aria-labelledby="contexto-t">
+    <div class="contexto-caja">
+      <p class="etiqueta">el contexto</p>
+      <h2 id="contexto-t">¿De qué va esto?</h2>
+      <div class="tarj"><b class="n">1</b><p><strong>Qué es</strong>La casa de Algo, el algoritmo de Instagram hecho peluche. Busca, juega y habla con él.</p></div>
+      <div class="tarj"><b class="n">2</b><p><strong>Cómo va</strong>Cada juego tiene dos versiones: la de Instagram, llena de anuncios, y la de verdad, limpia.</p></div>
+      <div class="tarj"><b class="n">3</b><p><strong>Por qué</strong>Instagram te dibuja por lo que haces, no por lo que eres. Aquí lo ves.</p></div>
+      <button class="boton boton-grande" id="contexto-cerrar" type="button">entendido, a jugar</button>
+    </div>
+  </div>
 
   <!-- =========================================================
        1 · ALGO LLEGA A SU CASA
@@ -41,7 +58,6 @@
     <div class="opciones" id="opciones" hidden>
       <p class="entrada-explica"><b>Algo es un algoritmo de Instagram con forma de peluche.</b> Juega con las cosas de su casa y él irá aprendiendo de ti, como hace Instagram. Al final te dirá quién cree que eres.</p>
       <a class="opcion" href="#habitacion" data-ir="habitacion"><span>01</span>pasa, te enseño mi cuarto<small>empieza aquí</small></a>
-      <a class="opcion opcion-borde" href="#hablar" data-ir="hablar"><span>02</span>o hablamos ya<small>aviso: me fijo en todo</small></a>
     </div>
     <button class="saltar" id="saltar" type="button">saltar</button>
   </section>
@@ -51,13 +67,8 @@
        ========================================================= -->
   <section class="escena habitacion" id="habitacion">
     <div class="habitacion-cabecera">
-      <p class="ayuda-casa"><b>Toca las cosas marcadas con ✦ para jugar.</b> El botón cambia entre su cuarto de verdad y cómo lo ve Instagram.</p>
-      <a class="ir-hablar" id="ir-hablar" href="#hablar" data-ir="hablar" hidden>ya sé cosas de ti → habla con algo</a>
-      <button class="interruptor" id="interruptor" type="button" aria-pressed="false">
-        <span class="interruptor-algoritmo">como lo ve instagram</span>
-        <span class="interruptor-bola"></span>
-        <span class="interruptor-real">de verdad</span>
-      </button>
+      <p class="ayuda-casa" id="pista"></p>
+      <a class="ir-hablar" id="ir-peluche" href="#peluche" data-ir="peluche" hidden>vestir a tu peluche →</a>
     </div>
 
     <div class="cuarto" id="cuarto">
@@ -83,6 +94,8 @@
         <div class="juego-inicio-caja">
           <p class="etiqueta" id="inicio-version"></p>
           <h2 id="inicio-titulo"></h2>
+          <div class="demo" id="inicio-demo" aria-hidden="true"></div>
+          <p class="inicio-mando" id="inicio-mando"></p>
           <p class="inicio-como" id="inicio-como"></p>
           <p class="inicio-que" id="inicio-que"></p>
           <button class="boton boton-grande" id="inicio-empezar" type="button">empezar</button>
@@ -97,11 +110,23 @@
           <div class="juego-final-botones">
             <button class="boton" id="final-otro" type="button"></button>
             <button class="boton boton-borde" id="final-volver" type="button">jugar a otra cosa</button>
-            <button class="boton boton-lima" id="final-hablar" type="button">hablar con algo →</button>
           </div>
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- =========================================================
+       2 · TU PELUCHE
+       ========================================================= -->
+  <section class="escena peluche" id="peluche">
+    <div class="pel-cabecera">
+      <p class="ayuda-casa"><b>Elige un peluche y ponle lo que has encontrado en la casa de Algo.</b></p>
+      <a class="ir-hablar" href="#hablar" data-ir="hablar">listo → habla con algo</a>
+    </div>
+    <div class="pel-escenario" id="pel-grande"></div>
+    <div class="pel-fila" id="pel-especies"></div>
+    <div class="pel-fila" id="pel-accesorios"></div>
   </section>
 
   <!-- =========================================================
@@ -121,30 +146,18 @@
         <p class="etiqueta">Lo que Algo ha decidido que eres</p>
         <p class="ficha-frase" id="ficha-frase"></p>
         <ul class="ficha-lista" id="ficha-lista"></ul>
+        <div class="ficha-peluches" id="ficha-peluches"></div>
+        <p class="ficha-final">Algo cree que te conoce. <b>¿Se parece el peluche que ha hecho de ti al que elegiste tú?</b></p>
         <div class="ficha-pie">
-          <p>Lo ha apuntado todo en su cuaderno, en su casa.</p>
-          <a class="boton" href="#habitacion" data-ir="habitacion">leer su cuaderno →</a>
+          <a class="boton" href="#habitacion" data-ir="habitacion" data-reiniciar="1">volver a empezar</a>
+          <a class="boton boton-borde" href="memoria.html">ver la investigación</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- El cuaderno de apuntes de Algo -->
-  <div class="cuaderno" id="cuaderno" hidden>
-    <div class="cuaderno-hoja">
-      <button class="cerrar" id="cerrar-cuaderno" type="button" aria-label="Cerrar el cuaderno">×</button>
-      <p class="etiqueta">Cuaderno de apuntes de Algo</p>
-      <div id="cuaderno-contenido"></div>
-      <p class="cuaderno-final">Algo cree que te conoce.<br><b>¿Y el tuyo, qué dice de ti?</b></p>
-      <div class="cuaderno-botones">
-        <a class="boton" href="#hablar" data-ir="hablar" data-reiniciar="1">volver a hablar con Algo</a>
-        <a class="boton boton-borde" href="memoria.html">ver la investigación</a>
-      </div>
-    </div>
-  </div>
-
-  <script src="respuestas.js?v=20"></script>
-  <script src="juegos.js?v=20"></script>
-  <script src="script.js?v=20"></script>
+  <script src="respuestas.js?v=25"></script>
+  <script src="juegos.js?v=25"></script>
+  <script src="script.js?v=25"></script>
 </body>
 </html>

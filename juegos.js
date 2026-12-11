@@ -222,7 +222,7 @@ Juegos.coche = function (ctx) {
   function soltarCosa() {
     const z = pos + SEG * entre(55, 75);
     if (real) {
-      const tipo = Math.random() < 0.7 ? 'gorro' : 'cono';
+      const tipo = 'cono';
       objs.push({ tipo, z, x: entre(-0.75, 0.75), alto: 0, vy: 0 });
     } else {
       const tipo = azarJ(['corazon', 'post', 'reel', 'anuncio', 'corazon', 'post', 'com']);
@@ -327,7 +327,7 @@ Juegos.coche = function (ctx) {
     if (Math.abs(jx) > 1) { jx = Math.sign(jx) * 1; vel *= 0.97; }
     // cosas
     proximo -= dt;
-    if (proximo <= 0) { proximo = real ? entre(0.45, 0.8) : Math.max(0.35, 0.9 - t * 0.025); soltarCosa(); }
+    if (proximo <= 0) { proximo = real ? entre(0.9, 1.4) : Math.max(0.35, 0.9 - t * 0.025); soltarCosa(); }
     if (!real) {
       proximoCristal -= dt;
       if (proximoCristal <= 0) { proximoCristal = Math.max(0.5, 2.2 - t * 0.09); ruido.soltar(); }
@@ -442,7 +442,6 @@ Juegos.coche = function (ctx) {
     g.fillStyle = real ? '#3B2418' : '#F6EEE4'; g.font = '900 22px Anybody, sans-serif'; g.textAlign = 'left';
     g.fillText(`${Math.round(vel / 160)} km/h`, 20, H - 18);
     if (real) {
-      g.textAlign = 'right'; g.fillText(`${r.gorros} gorritos`, W - 20, H - 18);
       const falta = Math.max(0, Math.round((META * SEG - pos - JUG_Z) / 200));
       g.textAlign = 'center'; g.fillText(r.meta ? 'meta!' : `meta a ${falta} m`, W / 2, 30);
     }
@@ -451,8 +450,8 @@ Juegos.coche = function (ctx) {
 
   ctx.alAcabar(() => {
     if (real) return {
-      frase: r.meta ? `has llegado a la meta con ${r.gorros} gorritos` : `casi llegas a la meta. ${r.gorros} gorritos`,
-      cifras: `${r.choques} conos · 0 anuncios · 0 datos sobre ti`,
+      frase: r.meta ? 'has llegado a la meta. nada te tapaba la carretera' : 'casi llegas a la meta',
+      cifras: `${r.choques} ${r.choques === 1 ? 'cono' : 'conos'} · 0 anuncios`,
       huella: r
     };
     return {
@@ -748,30 +747,18 @@ Juegos.maqueta = function (ctx) {
   ctx.zona.addEventListener('pointerdown', soltar);
 
   let int = 0;
-  // modo instagram: un anuncio grande se pone encima de la maqueta y no te deja jugar hasta que lo saltas
-  let bloqueado = false;
-  function anuncioEncima() {
-    if (acabado || bloqueado) return;
-    bloqueado = true; r.avisos++;
-    const d = document.createElement('div');
-    d.className = 'ig ig-ad bloqueo';
-    let falta = 3;
-    d.innerHTML = `<div class="ig-cab">${azarJ(RUIDO.cuentas)}</div><div class="ig-foto" style="background:${azarJ(['#C6E35A', '#D8C4AC', '#E9B8A0', '#F6EEE4'])}">${azarJ(RUIDO.anuncios)}</div><span class="ig-comprar">Comprar</span><button type="button" class="saltar-ad" disabled>puedes saltarlo en ${falta}</button>`;
-    ctx.capa.appendChild(d);
-    const boton = d.querySelector('.saltar-ad');
-    const reloj = setInterval(() => {
-      falta--;
-      if (falta > 0) boton.textContent = `puedes saltarlo en ${falta}`;
-      else { clearInterval(reloj); boton.disabled = false; boton.textContent = 'saltar anuncio ›'; }
-    }, 1000);
-    d.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      if (e.target === boton && !boton.disabled) { d.remove(); bloqueado = false; r.cerrados++; }
-      else if (e.target !== boton) { r.tocados++; ruido.corazon(e.clientX, e.clientY); }
-    });
+  // modo instagram: los anuncios caen del cielo y chocan con la maqueta (no te tapan, solo estorban)
+  let bloqueado = false, anuncios = [], sacudida = 0;
+  const TEXTOS_AD = ['OFERTA', '-50%', 'COMPRA YA', 'NUEVO', 'SOLO HOY', 'SIGUEME'];
+  function anuncioCae() {
+    if (acabado) return;
+    const base = pila[pila.length - 1];
+    const w = 92 + Math.random() * 30;
+    const cx = base.x + base.w / 2 + (Math.random() - 0.5) * 360;
+    anuncios.push({ x: Math.max(0, Math.min(tam.W - w, cx - w / 2)), y: -camara - 90, w, h: 64, vy: 40, vx: 0, rot: 0, vr: 0, t: azarJ(TEXTOS_AD), c: azarJ(['#C6E35A', '#E9B8A0', '#D8C4AC', '#F6EEE4']), choco: false });
   }
-  if (!real) int = setInterval(() => { anuncioEncima(); if (Math.random() < 0.5) ruido.soltar('aviso'); }, 4200);
-  if (!real) setTimeout(anuncioEncima, 1500);
+  if (!real) int = setInterval(() => { anuncioCae(); if (Math.random() < 0.4) anuncioCae(); }, 1300);
+  if (!real) setTimeout(anuncioCae, 500);
 
   let raf, antes = performance.now();
   function bucle(ahora) {
@@ -791,6 +778,16 @@ Juegos.maqueta = function (ctx) {
     camara += (quiero - camara) * Math.min(1, dt * 4);
     cayendo.forEach((c) => { c.vy += 900 * dt; c.y += c.vy * dt; });
     cayendo = cayendo.filter((c) => c.y + camara < H + 100);
+    sacudida = Math.max(0, sacudida - dt * 6);
+    anuncios.forEach((a) => {
+      a.vy += 600 * dt; a.y += a.vy * dt; a.x += a.vx * dt; a.rot += a.vr * dt;
+      if (!a.choco) {
+        const bloques = movil ? pila.concat([movil]) : pila;
+        const b = bloques.find((q) => a.x + a.w > q.x && a.x < q.x + q.w && a.y + a.h >= q.y && a.y + a.h <= q.y + ALTO + a.vy * dt + 4);
+        if (b) { a.choco = true; a.vy = -220; a.vx = (a.x + a.w / 2 < b.x + b.w / 2 ? -1 : 1) * (140 + Math.random() * 120); a.vr = a.vx / 60; r.avisos++; sacudida = 1;  }
+      }
+    });
+    anuncios = anuncios.filter((a) => a.y + camara < H + 150);
     if (!real) ruido.lluvia(Math.min(0.4, t / 40));
 
     g.clearRect(0, 0, W, H);
@@ -809,7 +806,7 @@ Juegos.maqueta = function (ctx) {
     } else { g.fillStyle = '#FFFDF9'; g.fillRect(0, 0, W, H); }
     // mesa de trabajo
     g.fillStyle = '#E6D2B5'; g.fillRect(0, H * 0.8 + camara, W, H);
-    g.save(); g.translate(0, camara);
+    g.save(); g.translate(Math.sin(t * 60) * 5 * sacudida, camara);
     const pinta = (b) => {
       g.fillStyle = b.c; g.fillRect(b.x, b.y, b.w, ALTO);
       g.strokeStyle = '#3B2418'; g.lineWidth = 2; g.strokeRect(b.x, b.y, b.w, ALTO);
@@ -821,7 +818,16 @@ Juegos.maqueta = function (ctx) {
     pila.forEach(pinta);
     cayendo.forEach(pinta);
     if (movil) pinta(movil);
+    anuncios.forEach((a) => {
+      g.save(); g.translate(a.x + a.w / 2, a.y + a.h / 2); g.rotate(a.rot);
+      g.fillStyle = a.c; g.fillRect(-a.w / 2, -a.h / 2, a.w, a.h);
+      g.strokeStyle = '#3B2418'; g.lineWidth = 2; g.strokeRect(-a.w / 2, -a.h / 2, a.w, a.h);
+      g.fillStyle = '#3B2418'; g.font = '900 15px Anybody, sans-serif'; g.textAlign = 'center'; g.fillText(a.t, 0, 5);
+      g.font = '700 9px Anybody, sans-serif'; g.fillText('PUBLICIDAD', 0, -a.h / 2 + 12);
+      g.restore();
+    });
     g.restore();
+    g.textAlign = 'right';
     g.fillStyle = '#3B2418'; g.font = '900 20px Anybody, sans-serif'; g.textAlign = 'right';
     g.fillText(`${r.pisos} pisos`, W - 20, 34);
   }
@@ -832,7 +838,7 @@ Juegos.maqueta = function (ctx) {
     if (real) return { frase: r.caida ? `se cayo en el piso ${r.pisos + 1}. pero lo has hecho tu` : `${r.pisos} pisos. a tu ritmo`, cifras: `${r.pisos} pisos · 0 avisos · nadie mirando`, huella: r };
     return {
       frase: `${r.pisos} pisos y ${r.avisos} avisos. q importante era todo, no?`,
-      cifras: `has tocado ${r.tocados} avisos · has cerrado ${r.cerrados}`,
+      cifras: `${r.avisos} anuncios chocaron con tu maqueta`,
       huella: r
     };
   });
